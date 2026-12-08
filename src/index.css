@@ -272,3 +272,5 @@ footer.site h3{color:var(--head);font-size:.95rem;margin-bottom:12px}footer.site
 
 .form input+p,.form select+p,.form textarea+p,.form label+p{margin-top:20px}
 footer.site a.logo{display:inline-flex;color:var(--head);padding:0}footer.site a.logo:hover{transform:none;color:var(--head)}
+[data-theme=light] .rot span{background:linear-gradient(100deg,#b17b0b,#0f8f6d);-webkit-background-clip:text;background-clip:text}
+.mock>p.small{text-align:right!important;padding-right:6px}
