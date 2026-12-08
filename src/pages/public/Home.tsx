@@ -4,6 +4,7 @@ import { Icon, catIcon } from '../../components/icons'
 import { Reveal } from '../../components/motion'
 import { Audience, Accordion, Manifesto } from '../../components/landing/Extras'
 import { Bento } from '../../components/landing/Bento'
+import { Finder } from '../../components/landing/Finder'
 import { Story } from '../../components/landing/Story'
 import { useCatalogue } from '../../lib/catalogue'
 import { usePageMeta } from '../../lib/hooks'
@@ -30,17 +31,18 @@ export default function Home() {
         {[...PLANNED, ...PLANNED, ...PLANNED, ...PLANNED].map((p, i) => { const I = Icon[catIcon(p.slug)]; return <span key={i}><I />{p.name}</span> })}</div></div>
 
       <section className="block"><div className="container">
-        <Reveal className="sectionhead"><div className="eyebrow">Services</div><h2>Everything your home needs, <span className="gradtext2">one trusted place.</span></h2>
-          <p>A service is switched on only when we have verified technicians ready for it. Anything not live yet is clearly marked.</p></Reveal>
+        <Reveal className="sectionhead"><div className="eyebrow">Services</div><h2>Five trades. <span className="gradtext2">One accountable standard.</span></h2>
+          <p>Each service goes live only once verified technicians are in place for it. Availability is always shown honestly.</p></Reveal>
         <div className="grid g3x">{PLANNED.map((p, i) => { const live = liveSlugs.has(p.slug); const I = Icon[catIcon(p.slug)]; return (
           <Reveal key={p.slug} delay={i * 0.07}><Link to={`/services/${p.slug}`} className="card cat" style={{ height: '100%' }}>
             <div className="row between"><div className="ico"><I /></div><span className={`badge ${live ? 'green' : 'yellow'}`}>{live ? '● Book now' : 'Opening soon'}</span></div>
             <h3>{p.name}</h3><p className="muted small" style={{ margin: 0 }}>{p.tag}</p>
             <ul>{p.items.map(x => <li key={x}>{x}</li>)}</ul></Link></Reveal>) })}
           <Reveal delay={0.4}><Link to="/become-a-technician" className="card cat" style={{ height: '100%', background: 'linear-gradient(150deg,rgba(139,124,255,.12),rgba(110,168,255,.08))' }}>
-            <div className="ico"><Icon.sparkle /></div><h3>Are you a skilled technician?</h3><p className="muted small">Join NammaFix, get verified, and receive jobs near you. Commission is charged only on completed jobs.</p><span className="btn sm">Apply to join <Icon.arrow /></span></Link></Reveal></div>
+            <div className="ico"><Icon.sparkle /></div><h3>Skilled technician?</h3><p className="muted small">Join NammaFix, get verified, and receive jobs near you. Commission is charged only on completed jobs.</p><span className="btn sm">Apply to join <Icon.arrow /></span></Link></Reveal></div>
       </div></section>
 
+      <Finder />
       <Story />
       <Bento />
 
@@ -52,11 +54,11 @@ export default function Home() {
       </div></section>
 
       <section className="block"><div className="container">
-        <Reveal className="sectionhead"><div className="eyebrow">Pricing you can trust</div><h2>Two ways to book. <span className="gradtext2">Zero guesswork.</span></h2></Reveal>
+        <Reveal className="sectionhead"><div className="eyebrow">Pricing you can trust</div><h2>Two booking models. <span className="gradtext2">No surprises on the bill.</span></h2></Reveal>
         <div className="compare">
-          <Reveal className="left"><div className="card" style={{ height: '100%' }}><span className="badge green">Fixed price</span><h3 style={{ marginTop: 12 }}>Know the price before you book</h3><p className="muted small">For well-defined jobs, the price is set in advance.</p>
+          <Reveal className="left"><div className="card" style={{ height: '100%' }}><span className="badge green">Fixed price</span><h3 style={{ marginTop: 12 }}>Priced before you commit</h3><p className="muted small">For standard jobs, the price is published in advance.</p>
             <ul>{['Price shown on the service page', 'Pick your time slot, confirm, done', 'Pay after the job is completed'].map(x => <li key={x}><Icon.check />{x}</li>)}</ul></div></Reveal>
-          <Reveal delay={0.1}><div className="card" style={{ height: '100%' }}><span className="badge yellow">Inspection-based</span><h3 style={{ marginTop: 12 }}>Inspect first, then you decide</h3><p className="muted small">For problems that need a look before they can be priced.</p>
+          <Reveal delay={0.1}><div className="card" style={{ height: '100%' }}><span className="badge yellow">Inspection-based</span><h3 style={{ marginTop: 12 }}>Assessed first, approved by you</h3><p className="muted small">For faults that must be diagnosed before they can be quoted.</p>
             <ul>{['Small inspection charge up front', 'Written estimate: labour, materials, extras, tax', 'You approve or reject. No approval, no chargeable work'].map(x => <li key={x}><Icon.check />{x}</li>)}</ul></div></Reveal></div>
       </div></section>
 

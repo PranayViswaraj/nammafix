@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '../icons'
 import { Reveal, useScrollProgress } from '../motion'
 
-const TEXT = 'Trust is not a badge we print. It is a process we run: every technician checked, every price written down, every job on record.'
+const TEXT = 'Trust is not a badge. It is a process: every technician verified, every price in writing, every job on record.'
 export function Manifesto() {
   const ref = useRef<HTMLDivElement>(null); const p = useScrollProgress(ref)
   const words = TEXT.split(' ')
@@ -18,7 +18,7 @@ const AUD = {
 export function Audience() {
   const [tab, setTab] = useState<'customers' | 'technicians'>('customers'); const a = AUD[tab]
   return <section className="block alt"><div className="container">
-    <Reveal className="sectionhead"><div className="eyebrow">Two sides, one platform</div><h2>Built for the people on <span className="gradtext2">both sides of the door.</span></h2></Reveal>
+    <Reveal className="sectionhead"><div className="eyebrow">Two sides, one platform</div><h2>Designed for <span className="gradtext2">both sides of the job.</span></h2></Reveal>
     <div className="seg wide" role="tablist">{(['customers', 'technicians'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'customers' ? 'For customers' : 'For technicians'}</button>)}</div>
     <div className="grid g4 aud" key={tab}>{a.items.map(([t, d, ic], i) => { const I = Icon[ic as keyof typeof Icon]; return <div className="card" key={t} style={{ animationDelay: `${i * 70}ms` }}><div className="ic"><I /></div><h3>{t}</h3><p className="muted small" style={{ margin: 0 }}>{d}</p></div> })}</div>
     <p style={{ marginTop: 24 }}><Link className="btn" to={a.cta[1]}>{a.cta[0]} <Icon.arrow /></Link></p>

@@ -3,10 +3,10 @@ import { Icon } from '../icons'
 import { useScrollProgress } from '../motion'
 
 const STEPS = [
-  { t: 'Choose a service', d: 'Pick what you need. Fixed-price jobs show their price up front; inspection jobs show the visit charge.' },
-  { t: 'Pick your address & slot', d: 'Choose a saved address and a time. Only localities we actually serve can be booked.' },
-  { t: 'Get a verified technician', d: 'A checked professional accepts the job. You see who is coming and every status change.' },
-  { t: 'Approve, then pay', d: 'Review the written estimate and approve it. Pay by cash or UPI only after the work is done.' },
+  { t: 'Choose a service', d: 'Select the trade and issue. Fixed-price jobs display their price; inspection jobs display the visit charge.' },
+  { t: 'Pick your address & slot', d: 'Choose your address and a convenient window. Only localities that are open for service can be booked.' },
+  { t: 'Get a verified technician', d: 'A vetted professional accepts the job. You see who is attending and every status change as it happens.' },
+  { t: 'Approve, then pay', d: 'Review the itemised estimate and approve it. Settle by cash or UPI once the work is complete.' },
 ]
 const Bar = ({ w = 100, h = 8 }: { w?: number; h?: number }) => <i className="sk" style={{ width: `${w}%`, height: h }} />
 
@@ -33,7 +33,7 @@ export function Story() {
       <div className="storysticky"><div className="container storygrid">
         <div>
           <div className="eyebrow">How it works</div>
-          <h2>From “something’s broken” to <span className="gradtext2">sorted</span>.</h2>
+          <h2>A booking process built on <span className="gradtext2">accountability.</span></h2>
           <ol className="storylist">{STEPS.map((s, i) => <li key={s.t} className={i === step ? 'on' : i < step ? 'past' : ''}><span className="n">0{i + 1}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></li>)}</ol>
           <div className="sprog"><i style={{ transform: `scaleX(${p})` }} /></div>
         </div>

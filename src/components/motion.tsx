@@ -25,9 +25,19 @@ export function GlobalFX() {
     document.documentElement.classList.add('js')
     const bar = document.getElementById('progress')
     const onScroll = () => { const h = document.documentElement; const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); if (bar) bar.style.transform = `scaleX(${p})`; document.querySelector('header.site')?.classList.toggle('scrolled', h.scrollTop > 12) }
+    const fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches && !window.matchMedia('(prefers-reduced-motion:reduce)').matches
+    const tilt = (e: MouseEvent) => {
+      if (!fine) return
+      const t = (e.target as HTMLElement).closest?.('.cat,.capcol,.tile2,.finder .fopt') as HTMLElement | null
+      if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--ty', `${(((e.clientX - r.left) / r.width) - .5) * 8}deg`); t.style.setProperty('--tx', `${-(((e.clientY - r.top) / r.height) - .5) * 8}deg`) }
+      const m = (e.target as HTMLElement).closest?.('.btn.lg,.btn.wa') as HTMLElement | null
+      if (m) { const r = m.getBoundingClientRect(); m.style.setProperty('--bx', `${(e.clientX - r.left - r.width / 2) * .18}px`); m.style.setProperty('--by', `${(e.clientY - r.top - r.height / 2) * .3}px`) }
+    }
+    const leave = (e: MouseEvent) => { const t = e.target as HTMLElement; if (t.matches?.('.cat,.capcol,.tile2,.fopt,.btn.lg,.btn.wa')) { ['--tx', '--ty', '--bx', '--by'].forEach(v => t.style.removeProperty(v)) } }
+    document.addEventListener('mousemove', tilt, { passive: true }); document.addEventListener('mouseout', leave, { passive: true })
     const onMove = (e: MouseEvent) => { const c = (e.target as HTMLElement).closest?.('.card') as HTMLElement | null; if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`) } }
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('mousemove', onMove, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); document.removeEventListener('mousemove', onMove) }
+    return () => { window.removeEventListener('scroll', onScroll); document.removeEventListener('mousemove', onMove); document.removeEventListener('mousemove', tilt); document.removeEventListener('mouseout', leave) }
   }, [])
   return <div id="progress" className="progress" aria-hidden="true" />
 }

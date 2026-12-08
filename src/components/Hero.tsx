@@ -73,7 +73,7 @@ export function Hero() {
         <div className="h2copy">
           <div className="pill"><span className="pulsedot" /> Chennai · launching locality by locality</div>
           <h1 aria-label="Home repairs, done by people you can trust.">{words.map((w, i) => <span key={w} className="ln" aria-hidden="true"><span style={{ animationDelay: `${0.15 + i * 0.14}s` }} className={i === 2 ? 'gradtext2' : ''}>{w}</span></span>)}</h1>
-          <p className="lead">Book verified <Rotator words={['plumbers', 'electricians', 'carpenters', 'appliance experts', 'purifier technicians']} /> in Chennai. Clear prices, written estimates, and a record of every job.</p>
+          <p className="lead">Book verified <Rotator words={['plumbers', 'electricians', 'carpenters', 'appliance experts', 'purifier technicians']} /> in Chennai. Transparent pricing, itemised written estimates and a complete record of every job.</p>
           <form className="searchbox" role="search" onSubmit={e => { e.preventDefault(); nav(`/services?q=${encodeURIComponent(q)}&area=${area}`) }}>
             <div className="searchrow">
               <input aria-label="Search services" placeholder="What needs fixing? e.g. leaking tap" value={q} onChange={e => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} autoComplete="off" />
