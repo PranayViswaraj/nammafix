@@ -5,7 +5,7 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export const isConfigured = Boolean(url && key)
 // Placeholder values keep the app renderable (and show a clear banner) when env vars are missing.
-export const supabase = createClient(url ?? 'http://localhost:54321', key ?? 'missing-anon-key')
+export const supabase = createClient(url || 'http://localhost:54321', key || 'missing-anon-key')
 
 /** Turn Supabase/Postgres errors into short, safe, human messages. */
 export function friendlyError(e: unknown): string {
