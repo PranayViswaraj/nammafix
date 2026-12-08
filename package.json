@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test:db": "node supabase/tests/run.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "prebuild": "node scripts/generate-sitemap.mjs"
+    "prebuild": "node scripts/generate-sitemap.mjs",
+    "db:bundle": "node scripts/bundle-sql.mjs",
+    "db:local": "node supabase/local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

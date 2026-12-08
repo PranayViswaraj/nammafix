@@ -1,0 +1,22 @@
+# Minimal Supabase CLI config so `supabase start` / `supabase db push` work from this folder.
+project_id = "nammafix"
+
+[api]
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+site_url = "http://127.0.0.1:5199"
+additional_redirect_urls = ["http://127.0.0.1:5199/login", "http://127.0.0.1:5199/reset-password"]
+enable_signup = true
+[auth.email]
+enable_confirmations = false   # set to true in the hosted project
+
+[storage]
+file_size_limit = "10MiB"

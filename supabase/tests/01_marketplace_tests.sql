@@ -309,6 +309,15 @@ begin
   r := admin_dashboard();
   perform t.ok('dashboard returns real counts', (r->>'bookings_total')::int = 4 and (r->>'bookings_completed')::int = 2 and (r->>'technicians_active')::int = 2);
 
+  -- ===== Launch readiness =====
+  perform t.as_(adm);
+  r := admin_readiness();
+  perform t.ok('readiness lists checks and is admin-only data', jsonb_array_length(r->'checks') = 7);
+  perform t.as_(c1);
+  perform t.err('customer cannot read readiness', 'select admin_readiness()', 'Admins only');
+  perform t.anon();
+  perform t.err('anon cannot call readiness', 'select admin_readiness()', 'permission denied');
+
   perform t.su();
   select count(*) into n from t.results where not ok;
   raise notice '=== % tests, % failed ===', (select count(*) from t.results), n;
