@@ -271,3 +271,14 @@ body::before{background:radial-gradient(900px 600px at 75% -10%,rgba(139,124,255
 .cat:hover{transform:perspective(900px) rotateX(var(--tx,0)) rotateY(var(--ty,0)) translateY(-5px)}
 .btn.lg,.btn.wa{translate:var(--bx,0) var(--by,0);transition:translate .2s ease-out,box-shadow .3s,background .3s}
 [data-theme=light] .fsteps .on b,[data-theme=light] .fchip:hover{color:#fff}[data-theme=light] .finder{background:#fff}[data-theme=light] .fchip:hover{background:var(--accent)}
+
+/* ---------- Logo ---------- */
+.logo{gap:11px;letter-spacing:-.02em}
+.logo .lmark{flex:none;filter:drop-shadow(0 6px 14px rgba(139,124,255,.55));transition:transform .45s cubic-bezier(.3,1.5,.4,1)}
+.logo:hover .lmark{transform:rotate(-6deg) scale(1.08)}
+.logo .roof{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .7s .1s ease-out forwards}
+.logo .nn{stroke-dasharray:70;stroke-dashoffset:70;animation:draw .9s .35s ease-out forwards}
+.logo .spark{opacity:0;animation:sparkin .4s 1.1s forwards}@keyframes sparkin{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+.logo b span{background:linear-gradient(100deg,#b9b0ff,#6ea8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=light] .logo b span{background:linear-gradient(100deg,#5b49e0,#2f6fe0);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){.logo .roof,.logo .nn{animation:none;stroke-dashoffset:0}.logo .spark{animation:none;opacity:1}}

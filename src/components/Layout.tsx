@@ -8,6 +8,7 @@ import { useCatalogue } from '../pages/public/Home'
 import { PLANNED } from '../pages/public/planned'
 import { GlobalFX } from './motion'
 import { Icon } from './icons'
+import { Logo } from './Logo'
 
 function useSettings() {
   return useAsync(async () => {
@@ -93,7 +94,7 @@ export function Layout() {
       <a className="skip" href="#main">Skip to content</a>
       {!isConfigured && <div className="banner">Preview mode: the backend is not connected yet, so sign-in and booking are disabled.</div>}
       <header className="site"><div className="container"><div className="navframe">
-        <Link to="/" className="logo" aria-label="NammaFix home"><i>N</i><b>Namma<span>Fix</span></b></Link>
+        <Link to="/" className="logo" aria-label="NammaFix home"><Logo /></Link>
         <NavTabs open={open} />
         <div className="tools">
           <button className="iconbtn searchbtn" onClick={() => setPal(true)} aria-label="Search"><Icon.search /><span className="kbd">Ctrl K</span></button>
@@ -108,7 +109,7 @@ export function Layout() {
       <main id="main"><div className="page" key={loc.pathname}><Outlet /></div></main>
       <footer className="site"><div className="container">
         <div className="grid g4">
-          <div><Link to="/" className="logo" style={{ marginBottom: 12 }}><i>N</i><b>Namma<span>Fix</span></b></Link><p className="small">Your Neighbourhood. Your Trusted Service Partner.</p><p className="small">Launching in Chennai, Tamil Nadu.</p></div>
+          <div><Link to="/" className="logo" style={{ marginBottom: 12 }}><Logo /></Link><p className="small">Your Neighbourhood. Your Trusted Service Partner.</p><p className="small">Launching in Chennai, Tamil Nadu.</p></div>
           <div><h3>Company</h3><Link to="/about">About us</Link><br /><Link to="/how-it-works">How it works</Link><br /><Link to="/become-a-technician">Become a technician</Link><br /><Link to="/contact">Contact</Link></div>
           <div><h3>Support</h3><Link to="/help">Help centre &amp; FAQs</Link><br />
             {phone ? <>Phone: <a href={`tel:${phone}`}>{phone}</a><br /></> : null}{email ? <>Email: <a href={`mailto:${email}`}>{email}</a><br /></> : null}{hours ? <span className="small">Hours: {hours}</span> : null}
