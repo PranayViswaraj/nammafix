@@ -5,6 +5,7 @@ import { useAsync, usePageMeta } from '../../lib/hooks'
 import { priceLabel, useCatalogue } from './Home'
 import { PLANNED } from './planned'
 import { Icon, catIcon } from '../../components/icons'
+import { PageHero } from '../../components/PageHero'
 
 const LANDING: Record<string, string> = {
   plumbing: 'Plumber in Chennai', electrical: 'Electrician in Chennai', carpentry: 'Carpenter in Chennai',
@@ -19,21 +20,26 @@ export function Services() {
   if (loading || error) return <div className="container block"><Loading error={error} /></div>
   const services = data!.services.filter(s => !q || (s.name + ' ' + (s.description ?? '')).toLowerCase().includes(q))
   return (
-    <div className="container block">
-      <h1>Services in Chennai</h1>
-      {data!.services.length === 0 && <>
-        <div className="alert info">No services are live yet. We switch a service on only when we have verified technicians for it. Here is what is coming to Chennai:</div>
-        <div className="grid g3" style={{ marginTop: 20 }}>{PLANNED.map(p => { const I = Icon[catIcon(p.slug)]; return <Link key={p.slug} to={`/services/${p.slug}`} className="card cat"><div className="row between"><div className="ico"><I /></div><span className="badge yellow">Opening soon</span></div><h3>{p.name}</h3><p className="muted small" style={{ margin: 0 }}>{p.tag}</p><ul>{p.items.map(x => <li key={x}>{x}</li>)}</ul></Link> })}</div></>}
-      {q && <p>Results for “{sp.get('q')}” ({services.length})</p>}
-      {data!.categories.map(c => {
-        const list = services.filter(s => s.category_id === c.id)
-        if (!list.length) return null
-        return <section key={c.id} style={{ marginBottom: 28 }}>
-          <h2><Link to={`/services/${c.slug}`}>{c.name}</Link></h2>
-          <div className="grid g3">{list.map(s => <Link key={s.id} className="card" to={`/service/${s.slug}`}><h3>{s.name}</h3><p className="muted small">{s.description}</p><strong>{priceLabel(s)}</strong></Link>)}</div>
-        </section>
-      })}
-    </div>
+    <>
+      <PageHero eyebrow="Services" title="Home services in" accent="Chennai" lead="Verified technicians, written estimates and a record of every job. A service goes live only when we have technicians ready for it.">
+        <div className="pillrow">{PLANNED.map(pl => { const I = Icon[catIcon(pl.slug)]; const live = data!.categories.some(c => c.slug === pl.slug); return <Link key={pl.slug} to={`/services/${pl.slug}`} className="catpill"><I />{pl.name}<em className={live ? 'on' : ''}>{live ? 'Live' : 'Soon'}</em></Link> })}</div>
+      </PageHero>
+      <div className="container block" style={{ paddingTop: 20 }}>
+        {data!.services.length === 0 && <>
+          <div className="statusbar"><i />No services are live yet. Each one opens as soon as its verified technicians are in place.</div>
+          <div className="grid g3x" style={{ marginTop: 22 }}>{PLANNED.map(pl => { const I = Icon[catIcon(pl.slug)]; return <Link key={pl.slug} to={`/services/${pl.slug}`} className="card cat"><div className="row between"><div className="ico"><I /></div><span className="badge yellow">Opening soon</span></div><h3>{pl.name}</h3><p className="muted small" style={{ margin: 0 }}>{pl.tag}</p><ul>{pl.items.map(x => <li key={x}>{x}</li>)}</ul></Link> })}
+            <Link to="/become-a-technician" className="card cat joincard"><div className="ico"><Icon.sparkle /></div><h3>Are you a skilled technician?</h3><p className="muted small">Get verified and receive jobs near you. Commission only on completed jobs.</p><span className="btn sm">Apply to join <Icon.arrow /></span></Link></div></>}
+        {q && <p>Results for “{sp.get('q')}” ({services.length})</p>}
+        {data!.categories.map(c => {
+          const list = services.filter(s => s.category_id === c.id)
+          if (!list.length) return null
+          return <section key={c.id} style={{ marginBottom: 32 }}>
+            <h2><Link to={`/services/${c.slug}`}>{c.name}</Link></h2>
+            <div className="grid g3x">{list.map(s => <Link key={s.id} className="card svc" to={`/service/${s.slug}`}><h3>{s.name}</h3><p className="muted small">{s.description}</p><strong>{priceLabel(s)}</strong></Link>)}</div>
+          </section>
+        })}
+      </div>
+    </>
   )
 }
 
