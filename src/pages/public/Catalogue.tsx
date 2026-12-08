@@ -1,0 +1,89 @@
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Loading } from '../../components/ui'
+import { supabase } from '../../lib/supabase'
+import { useAsync, usePageMeta } from '../../lib/hooks'
+import { priceLabel, useCatalogue } from './Home'
+
+const LANDING: Record<string, string> = {
+  plumbing: 'Plumber in Chennai', electrical: 'Electrician in Chennai', carpentry: 'Carpenter in Chennai',
+  'appliance-repair': 'Appliance repair in Chennai', 'water-purifier': 'Water purifier service in Chennai',
+}
+
+export function Services() {
+  usePageMeta('Home services in Chennai', 'Browse plumbing, electrical, carpentry, appliance repair and water purifier services available in Chennai.')
+  const { data, error, loading } = useCatalogue()
+  const [sp] = useSearchParams()
+  const q = (sp.get('q') ?? '').toLowerCase()
+  if (loading || error) return <div className="container block"><Loading error={error} /></div>
+  const services = data!.services.filter(s => !q || (s.name + ' ' + (s.description ?? '')).toLowerCase().includes(q))
+  return (
+    <div className="container block">
+      <h1>Services in Chennai</h1>
+      {data!.services.length === 0 && <div className="alert info">No services are live yet. We list a service only when we have verified technicians for it.</div>}
+      {q && <p>Results for “{sp.get('q')}” ({services.length})</p>}
+      {data!.categories.map(c => {
+        const list = services.filter(s => s.category_id === c.id)
+        if (!list.length) return null
+        return <section key={c.id} style={{ marginBottom: 28 }}>
+          <h2><Link to={`/services/${c.slug}`}>{c.name}</Link></h2>
+          <div className="grid g3">{list.map(s => <Link key={s.id} className="card" to={`/service/${s.slug}`}><h3>{s.name}</h3><p className="muted small">{s.description}</p><strong>{priceLabel(s)}</strong></Link>)}</div>
+        </section>
+      })}
+    </div>
+  )
+}
+
+export function CategoryPage() {
+  const { slug = '' } = useParams()
+  const { data, error, loading } = useCatalogue()
+  const cat = data?.categories.find(c => c.slug === slug)
+  const title = LANDING[slug] ?? (cat ? `${cat.name} in Chennai` : 'Service in Chennai')
+  usePageMeta(title, cat ? `${title}: ${cat.description ?? ''} Book through NammaFix with verified technicians.` : 'This service is not available yet.')
+  if (loading || error) return <div className="container block"><Loading error={error} /></div>
+  if (!cat) return <div className="container block"><h1>{title}</h1><div className="alert info">This service is not available yet. We only open a service when we have verified technicians for it. <Link to="/services">See live services</Link>.</div></div>
+  const list = data!.services.filter(s => s.category_id === cat.id)
+  return (
+    <div className="container block">
+      <h1>{title}</h1><p className="prose">{cat.description}</p>
+      <div className="grid g3">{list.map(s => <Link key={s.id} className="card" to={`/service/${s.slug}`}><h3>{s.name}</h3><p className="muted small">{s.description}</p><strong>{priceLabel(s)}</strong></Link>)}</div>
+      <h2 style={{ marginTop: 32 }}>Localities currently served</h2>
+      {data!.areas.length ? <p>{data!.areas.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/areas/${a.id}`}>{a.locality}</Link></span>)}</p> : <p className="muted">No localities are enabled yet.</p>}
+    </div>
+  )
+}
+
+export function ServiceDetail() {
+  const { slug = '' } = useParams()
+  const { data, error, loading } = useCatalogue()
+  const s = data?.services.find(x => x.slug === slug)
+  const cat = data?.categories.find(c => c.id === s?.category_id)
+  usePageMeta(s ? `${s.name} in Chennai` : 'Service', s ? `${s.name} in Chennai. ${s.description ?? ''} ${priceLabel(s)}.` : 'Service not found.',
+    s ? { '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.description, areaServed: { '@type': 'City', name: 'Chennai' }, provider: { '@type': 'Organization', name: 'NammaFix' },
+      offers: { '@type': 'Offer', priceCurrency: 'INR', price: s.booking_type === 'FIXED_PRICE' ? s.price : s.inspection_fee } } : undefined)
+  if (loading || error) return <div className="container block"><Loading error={error} /></div>
+  if (!s) return <div className="container block"><h1>Service not available</h1><p>This service is not live yet. <Link to="/services">Browse services</Link></p></div>
+  return (
+    <div className="container block prose">
+      <p className="small"><Link to="/services">Services</Link> / {cat && <Link to={`/services/${cat.slug}`}>{cat.name}</Link>}</p>
+      <h1>{s.name} in Chennai</h1><p>{s.description}</p>
+      <div className="card"><h3>{s.booking_type === 'FIXED_PRICE' ? 'Fixed price' : 'Inspection-based'}</h3>
+        <p className="stat">{s.booking_type === 'FIXED_PRICE' ? `₹${s.price}` : `₹${s.inspection_fee}`}</p>
+        <p className="muted small">{s.booking_type === 'FIXED_PRICE' ? 'The price shown is the price you pay for this service (excluding any extra work you approve).'
+          : 'This is the inspection visit charge. The technician will give you a written estimate; no chargeable work starts unless you approve it.'} Approx. duration {s.duration_minutes} minutes. Pay by cash or UPI after the job.</p>
+        <Link className="btn" to={`/book/${s.slug}`}>Book this service</Link></div>
+    </div>
+  )
+}
+
+export function AreaPage() {
+  const { id } = useParams()
+  const { data, error, loading } = useCatalogue()
+  const area = data?.areas.find(a => a.id === id)
+  const cats = useAsync(async () => (await supabase.from('service_area_categories').select('category_id').eq('area_id', id ?? '')).data?.map(r => r.category_id) ?? [], [id])
+  usePageMeta(area ? `Home services in ${area.locality}, Chennai` : 'Service area', area ? `Book home services in ${area.locality}, Chennai with NammaFix.` : 'This area is not served yet.')
+  if (loading || error) return <div className="container block"><Loading error={error} /></div>
+  if (!area) return <div className="container block"><h1>Not served yet</h1><p>We do not serve this locality yet. <Link to="/services">See services</Link></p></div>
+  return <div className="container block"><h1>Home services in {area.locality}, Chennai</h1>
+    <div className="grid g3">{data!.services.filter(s => cats.data?.includes(s.category_id)).map(s => <Link key={s.id} className="card" to={`/service/${s.slug}`}><h3>{s.name}</h3><strong>{priceLabel(s)}</strong></Link>)}</div>
+    <p className="small muted">Which services are bookable at your address is confirmed when you choose your address at booking.</p></div>
+}
