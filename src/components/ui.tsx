@@ -5,7 +5,7 @@ import type { BookingStatus } from '../lib/types'
 export function Alert({ kind = 'error', children }: { kind?: 'error' | 'ok' | 'info'; children: ReactNode }) {
   return <div className={`alert ${kind}`} role={kind === 'error' ? 'alert' : 'status'}>{children}</div>
 }
-export function Loading({ error }: { error?: string | null }) { return error ? <Alert>{error}</Alert> : <p className="muted">Loading…</p> }
+export function Loading({ error }: { error?: string | null }) { return error ? <Alert>{error}</Alert> : <div className="skel" role="status" aria-label="Loading"><i /><i /><i /></div> }
 
 const STATUS: Record<BookingStatus, [string, string]> = {
   PENDING_ASSIGNMENT: ['Finding technician', 'yellow'], ASSIGNED: ['Technician assigned', 'blue'], ARRIVED: ['Technician arrived', 'blue'],

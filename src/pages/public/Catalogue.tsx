@@ -3,6 +3,8 @@ import { Loading } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
 import { useAsync, usePageMeta } from '../../lib/hooks'
 import { priceLabel, useCatalogue } from './Home'
+import { PLANNED } from './planned'
+import { Icon, catIcon } from '../../components/icons'
 
 const LANDING: Record<string, string> = {
   plumbing: 'Plumber in Chennai', electrical: 'Electrician in Chennai', carpentry: 'Carpenter in Chennai',
@@ -19,7 +21,9 @@ export function Services() {
   return (
     <div className="container block">
       <h1>Services in Chennai</h1>
-      {data!.services.length === 0 && <div className="alert info">No services are live yet. We list a service only when we have verified technicians for it.</div>}
+      {data!.services.length === 0 && <>
+        <div className="alert info">No services are live yet. We switch a service on only when we have verified technicians for it. Here is what is coming to Chennai:</div>
+        <div className="grid g3" style={{ marginTop: 20 }}>{PLANNED.map(p => { const I = Icon[catIcon(p.slug)]; return <Link key={p.slug} to={`/services/${p.slug}`} className="card cat"><div className="row between"><div className="ico"><I /></div><span className="badge yellow">Opening soon</span></div><h3>{p.name}</h3><p className="muted small" style={{ margin: 0 }}>{p.tag}</p><ul>{p.items.map(x => <li key={x}>{x}</li>)}</ul></Link> })}</div></>}
       {q && <p>Results for “{sp.get('q')}” ({services.length})</p>}
       {data!.categories.map(c => {
         const list = services.filter(s => s.category_id === c.id)
@@ -40,7 +44,9 @@ export function CategoryPage() {
   const title = LANDING[slug] ?? (cat ? `${cat.name} in Chennai` : 'Service in Chennai')
   usePageMeta(title, cat ? `${title}: ${cat.description ?? ''} Book through NammaFix with verified technicians.` : 'This service is not available yet.')
   if (loading || error) return <div className="container block"><Loading error={error} /></div>
-  if (!cat) return <div className="container block"><h1>{title}</h1><div className="alert info">This service is not available yet. We only open a service when we have verified technicians for it. <Link to="/services">See live services</Link>.</div></div>
+  if (!cat) { const pl = PLANNED.find(p => p.slug === slug); return <div className="container block prose"><span className="badge yellow">Opening soon</span><h1 style={{ marginTop: 12 }}>{title}</h1>
+    {pl && <><p>{pl.tag}</p><div className="row">{pl.items.map(i => <span className="chip" key={i}>{i}</span>)}</div></>}
+    <div className="alert info">We only open a service once we have verified technicians ready for it. <Link to="/register">Create an account</Link> and we’ll let you know, or <Link to="/services">see what’s live</Link>.</div></div> }
   const list = data!.services.filter(s => s.category_id === cat.id)
   return (
     <div className="container block">

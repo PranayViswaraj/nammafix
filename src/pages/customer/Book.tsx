@@ -93,6 +93,7 @@ export default function Book() {
 
   return <div className="container block prose">
     <h1>Book {svc.name}</h1>
+    <div className="wiz" aria-hidden="true">{[!!addr && !!areaOk, !!slot, svc.booking_type === 'FIXED_PRICE' || desc.trim().length >= 10, !!ready].map((on, i) => <div key={i} className={on ? 'on' : ''} />)}</div>
     <div className="card"><strong>{priceTxt}</strong><p className="small muted">{svc.description} Pay by cash or UPI after the job.</p></div>
     {msg}
     <h2>1. Address</h2>

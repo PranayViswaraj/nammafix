@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/auth'
 import { fmtDate, inr, useAsync } from '../../lib/hooks'
 import { rpc, supabase } from '../../lib/supabase'
 import type { Booking, Estimate } from '../../lib/types'
+import { Tracker } from '../../components/Tracker'
 
 interface EstWithItems extends Estimate { estimate_items: { id: string; kind: string; description: string; amount: number }[] }
 interface Payment { id: string; amount: number; method: string; status: string; txn_reference: string | null; paid_at: string }
@@ -67,6 +68,7 @@ export default function BookingDetail() {
     <p className="small"><Link to={isTech ? '/technician' : '/account'}>← Back</Link></p>
     <div className="row between"><h1>{b.services?.name}</h1><StatusBadge status={b.status} /></div>
     <p className="muted">{b.reference} · {fmtDate(b.scheduled_start)}</p>
+    <Tracker status={b.status} type={b.booking_type} />
     {act.msg}
     <div className="grid g2">
       <div className="card"><h3>Job</h3><p>{b.address_snapshot.line1}{b.address_snapshot.line2 ? ', ' + b.address_snapshot.line2 : ''}, {b.address_snapshot.locality} {b.address_snapshot.pincode}</p>

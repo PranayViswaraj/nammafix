@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import { isConfigured, supabase } from './supabase'
 import type { Role } from './types'
 
 interface AuthState { session: Session | null; roles: Role[]; profile: { full_name: string; phone: string | null; marketing_consent: boolean } | null; loading: boolean; refresh: () => Promise<void> }
@@ -25,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    if (!isConfigured) { setLoading(false); return }
     supabase.auth.getSession().then(async ({ data }) => { setSession(data.session); await load(data.session); setLoading(false) })
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); setTimeout(() => { load(s) }, 0) })
     return () => sub.subscription.unsubscribe()
