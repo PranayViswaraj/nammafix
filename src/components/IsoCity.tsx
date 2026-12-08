@@ -84,10 +84,10 @@ export function IsoCity({ localities }: { localities: Locality[] }) {
       <div className="citytilt">
         <svg className="city" viewBox="0 0 800 640" role="img" aria-label="Isometric map of Chennai localities. Lit buildings are localities open for booking.">
           <defs>
-            <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2b373c" /><stop offset="1" stopColor="#0f1416" /></linearGradient>
-            <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c262a" /><stop offset="1" stopColor="#0a0e10" /></linearGradient>
-            <linearGradient id="route" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2fd8a6" stopOpacity="0" /><stop offset=".5" stopColor="#F5C76A" /><stop offset="1" stopColor="#2fd8a6" stopOpacity="0" /></linearGradient>
-            <radialGradient id="ground" cx="50%" cy="55%" r="55%"><stop offset="0" stopColor="#f5c76a" stopOpacity=".12" /><stop offset="1" stopColor="#f5c76a" stopOpacity="0" /></radialGradient>
+            <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b3b58" /><stop offset="1" stopColor="#0d0d16" /></linearGradient>
+            <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#26263a" /><stop offset="1" stopColor="#090910" /></linearGradient>
+            <linearGradient id="route" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6ea8ff" stopOpacity="0" /><stop offset=".5" stopColor="#8b7cff" /><stop offset="1" stopColor="#6ea8ff" stopOpacity="0" /></linearGradient>
+            <radialGradient id="ground" cx="50%" cy="55%" r="55%"><stop offset="0" stopColor="#8b7cff" stopOpacity=".12" /><stop offset="1" stopColor="#8b7cff" stopOpacity="0" /></radialGradient>
             <filter id="blur"><feGaussianBlur stdDeviation="7" /></filter>
           </defs>
           <ellipse cx="400" cy="400" rx="380" ry="190" fill="url(#ground)" />
