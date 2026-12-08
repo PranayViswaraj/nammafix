@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase, isConfigured } from '../lib/supabase'
@@ -45,6 +45,19 @@ function Bell() {
   </div>
 }
 
+function NavTabs({ open }: { open: boolean }) {
+  const ref = useRef<HTMLElement>(null); const loc = useLocation()
+  const [ind, setInd] = useState({ l: 0, w: 0, o: 0 })
+  useLayoutEffect(() => {
+    const place = () => { const a = ref.current?.querySelector('a.active') as HTMLElement | null; setInd(a ? { l: a.offsetLeft, w: a.offsetWidth, o: 1 } : i => ({ ...i, o: 0 })) }
+    place(); window.addEventListener('resize', place); return () => window.removeEventListener('resize', place)
+  }, [loc.pathname, open])
+  return <nav ref={ref} className={`tabsnav ${open ? 'open' : ''}`} aria-label="Main">
+    <span className="indicator" style={{ transform: `translateX(${ind.l}px)`, width: ind.w, opacity: ind.o }} />
+    <NavLink to="/" end>Overview</NavLink><NavLink to="/services">Services</NavLink><NavLink to="/how-it-works">How it works</NavLink><NavLink to="/become-a-technician">Technicians</NavLink><NavLink to="/help">Help</NavLink>
+  </nav>
+}
+
 /** Ctrl/⌘+K command palette: jump to any page or live service. */
 function Palette({ onClose }: { onClose: () => void }) {
   const nav = useNavigate(); const { session } = useAuth(); const cat = useCatalogue()
@@ -63,7 +76,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 }
 
 export function Layout() {
-  const { session, roles, loading } = useAuth()
+  const { session, roles, loading, profile } = useAuth()
   const [open, setOpen] = useState(false)
   const [pal, setPal] = useState(false)
   const { data: settings } = useSettings()
@@ -79,21 +92,18 @@ export function Layout() {
       <GlobalFX />
       <a className="skip" href="#main">Skip to content</a>
       {!isConfigured && <div className="banner">Preview mode: the backend is not connected yet, so sign-in and booking are disabled.</div>}
-      <header className="site"><div className="container bar">
+      <header className="site"><div className="container"><div className="navframe">
         <Link to="/" className="logo" aria-label="NammaFix home"><i>N</i><b>Namma<span>Fix</span></b></Link>
-        <nav className={`main ${open ? 'open' : ''}`} aria-label="Main">
-          <NavLink to="/services">Services</NavLink><NavLink to="/how-it-works">How it works</NavLink>
-          <NavLink to="/become-a-technician">For technicians</NavLink><NavLink to="/help">Help</NavLink>
-        </nav>
+        <NavTabs open={open} />
         <div className="tools">
-          <button className="iconbtn searchbtn" onClick={() => setPal(true)} aria-label="Search"><Icon.search /><span className="lbl">Search</span><span className="kbd">Ctrl K</span></button>
+          <button className="iconbtn searchbtn" onClick={() => setPal(true)} aria-label="Search"><Icon.search /><span className="kbd">Ctrl K</span></button>
           <ThemeToggle /><Bell />
           {!loading && (session
-            ? <><Link className="btn sm" to={home}>My account</Link><button className="iconbtn" onClick={() => supabase.auth.signOut()} aria-label="Log out" title="Log out"><Icon.lock /></button></>
+            ? <><Link className="avatar" to={home} aria-label="My account" title="My account">{(profile?.full_name || session.user.email || '?').trim().slice(0, 1).toUpperCase()}</Link><button className="iconbtn" onClick={() => supabase.auth.signOut()} aria-label="Log out" title="Log out"><Icon.lock /></button></>
             : <><Link className="btn ghost sm" to="/login" state={{ from: loc.pathname }}>Log in</Link><Link className="btn sm wa" to="/register">Sign up</Link></>)}
           <button className="iconbtn menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}><Icon.menu /></button>
         </div>
-      </div></header>
+      </div></div></header>
       {pal && <Palette onClose={() => setPal(false)} />}
       <main id="main"><div className="page" key={loc.pathname}><Outlet /></div></main>
       <footer className="site"><div className="container">

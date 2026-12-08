@@ -105,6 +105,12 @@ begin
   perform t.ok('t3 remains unverified', (select status from technicians where user_id = t3) = 'APPLICATION_SUBMITTED');
   perform t.err('admin cannot activate t3 (incomplete verification)', format('select admin_update_technician(%L, ''ACTIVE'', true, null)', t3), 'Identity document not approved');
 
+  -- ===== Public aggregate stats (real counts only) =====
+  perform t.anon();
+  r := public_stats();
+  perform t.ok('public_stats: real counts (2 active technicians, 1 open locality, 2 live services)', (r->>'technicians_active')::int = 2 and (r->>'localities_open')::int = 1 and (r->>'services_live')::int = 2 and (r->>'localities_total')::int = 10);
+  select count(*) into n from public_coverage(); perform t.ok('public_coverage lists all 10 localities with open flags', n = 10 and (select count(*) from public_coverage() where enabled) = 1);
+
   -- ===== Document privacy =====
   perform t.su();
   insert into storage.objects (bucket_id, name, owner) values ('technician-docs', t1::text || '/id.pdf', t1);

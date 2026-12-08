@@ -16,7 +16,7 @@ export function Reveal({ children, delay = 0, className = '', as: Tag = 'div', s
 export function Rotator({ words, every = 2400 }: { words: string[]; every?: number }) {
   const [i, setI] = useState(0)
   useEffect(() => { const t = setInterval(() => setI(x => (x + 1) % words.length), every); return () => clearInterval(t) }, [words.length, every])
-  return <span className="rot"><span key={i}>{words[i]}</span></span>
+  return <span className="rot inl"><span key={i}>{words[i]}</span></span>
 }
 
 /** Global effects: scroll progress bar + cursor spotlight on cards. Mount once. */
@@ -30,4 +30,22 @@ export function GlobalFX() {
     return () => { window.removeEventListener('scroll', onScroll); document.removeEventListener('mousemove', onMove) }
   }, [])
   return <div id="progress" className="progress" aria-hidden="true" />
+}
+
+/** 0..1 progress of an element passing through the viewport (or through its sticky range when `sticky`). */
+export function useScrollProgress(ref: React.RefObject<HTMLElement | null>, sticky = false) {
+  const [p, setP] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const calc = () => {
+      const el = ref.current; if (!el) return
+      const r = el.getBoundingClientRect(); const vh = window.innerHeight
+      const v = sticky ? -r.top / Math.max(1, r.height - vh) : (vh - r.top) / (vh + r.height)
+      setP(Math.min(1, Math.max(0, v)))
+    }
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(calc) }
+    calc(); window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); window.removeEventListener('resize', on) }
+  }, [ref, sticky])
+  return p
 }
