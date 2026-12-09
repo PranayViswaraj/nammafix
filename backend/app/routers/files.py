@@ -1,0 +1,85 @@
+"""Private file storage for booking photos, support attachments and technician documents.
+Files live on disk (or a mounted volume). Uploads are restricted to the caller's own folder and to JPG/PNG/PDF; reads need a
+short-lived signed link, issued only to the owner, an admin, or (for job photos) the assigned technician."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import time
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+from ..config import get_settings
+from ..db import fetch_one
+from ..deps import Principal, current_user
+from ..errors import ApiError
+
+router = APIRouter(prefix="/files", tags=["Files"])
+BUCKETS = {"booking-photos", "support-attachments", "technician-docs"}
+MAGIC = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"%PDF": "pdf"}
+
+
+def _root() -> Path:
+    p = Path(get_settings().storage_dir).resolve(); p.mkdir(parents=True, exist_ok=True); return p
+
+
+def _safe(bucket: str, path: str) -> Path:
+    if bucket not in BUCKETS or ".." in path or path.startswith("/") or "\\" in path or len(path) > 200:
+        raise ApiError(400, "bad_request", "Invalid file path")
+    full = (_root() / bucket / path).resolve()
+    if _root() not in full.parents:
+        raise ApiError(400, "bad_request", "Invalid file path")
+    return full
+
+
+def _sig(bucket: str, path: str, exp: int) -> str:
+    return hmac.new(get_settings().jwt_secret.encode(), f"{bucket}|{path}|{exp}".encode(), hashlib.sha256).hexdigest()
+
+
+@router.post("/upload", status_code=201, summary="Upload a file into your own folder")
+async def upload(bucket: str = Form(...), path: str = Form(...), file: UploadFile = File(...), u: Principal = Depends(current_user)) -> dict:
+    if not path.startswith(f"{u.id}/"):
+        raise ApiError(403, "forbidden", "You can only upload into your own folder.")
+    dest = _safe(bucket, path)
+    data = await file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
+    if len(data) > get_settings().max_upload_mb * 1024 * 1024:
+        raise ApiError(413, "too_large", f"Files must be under {get_settings().max_upload_mb} MB.")
+    kind = next((v for k, v in MAGIC.items() if data.startswith(k)), None)  # content sniffing, not the client's claim
+    if kind is None or (bucket == "booking-photos" and kind == "pdf"):
+        raise ApiError(415, "unsupported_type", "Only JPG, PNG or PDF files are accepted.")
+    dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data)
+    return {"path": path, "size": len(data)}
+
+
+class SignIn(BaseModel):
+    bucket: str
+    paths: list[str]
+    ttl: int = 300
+
+
+@router.post("/sign", summary="Get short-lived download links for files you may read")
+async def sign(b: SignIn, request: Request, u: Principal = Depends(current_user)) -> dict:
+    out = []
+    for p in b.paths[:20]:
+        _safe(b.bucket, p)
+        ok = p.startswith(f"{u.id}/") or u.has("ADMIN")
+        if not ok and b.bucket == "booking-photos" and u.has("TECHNICIAN"):  # RLS decides whether this technician can see that booking
+            ok = bool(await fetch_one(u.id, "select 1 as x from public.bookings where %s = any(photo_paths) limit 1", (p,)))
+        if not ok:
+            out.append({"path": p, "url": None}); continue
+        exp = int(time.time()) + min(max(b.ttl, 30), 900)
+        out.append({"path": p, "url": f"{str(request.base_url).rstrip('/')}/api/v1/files/raw?bucket={b.bucket}&path={p}&exp={exp}&sig={_sig(b.bucket, p, exp)}"})
+    return {"data": out}
+
+
+@router.get("/raw", include_in_schema=False)
+async def raw(bucket: str, path: str, exp: int, sig: str) -> FileResponse:
+    if exp < time.time() or not hmac.compare_digest(sig, _sig(bucket, path, exp)):
+        raise ApiError(403, "forbidden", "This link has expired.")
+    f = _safe(bucket, path)
+    if not f.is_file():
+        raise ApiError(404, "not_found", "File not found.")
+    return FileResponse(f, headers={"Cache-Control": "private, max-age=60", "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"})

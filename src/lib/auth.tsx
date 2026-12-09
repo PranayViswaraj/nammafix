@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { Session } from '@supabase/supabase-js'
+type Session = { user: { id: string; email?: string | null } }
 import { isConfigured, supabase } from './supabase'
 import type { Role } from './types'
 

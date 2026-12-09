@@ -34,3 +34,17 @@ Database: `npm run db:local` (from the repo root) gives a local Postgres with th
 
 ## Production checklist
 Strong `JWT_SECRET` (the app refuses to start in `ENV=production` otherwise) · HTTPS termination · set `CORS_ORIGINS` to your site · run one replica per rate-limit store or move the limiter to Redis · custom SMTP is not needed by this API (no email sent) · back up Postgres · review `docs/PRODUCTION_READINESS.md`.
+
+## Connecting the website to this API
+
+The web app talks to this API when `VITE_API_URL` is set (`.env.local` for development, the `VITE_API_URL` repository *variable* for the GitHub Pages build).
+All browser traffic goes through two generic, RLS-enforced endpoints plus auth and files:
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/v1/data/query` | Structured select/insert/update/delete. Identifiers are validated against the database catalogue, values are parameterised, and the statement runs as the caller's Postgres role so Row Level Security decides access. `app_*` tables and tables the roles cannot touch are invisible. |
+| `POST /api/v1/data/rpc/{fn}` | Calls the SECURITY DEFINER business-rule functions (booking, matching, payments, ...). |
+| `POST /api/v1/files/upload`, `/files/sign` | Private uploads (own folder only, content-sniffed JPG/PNG/PDF, 5 MB) and short-lived signed download links. |
+| `/api/v1/auth/*` | Register, login, refresh (rotating), logout, change password. |
+
+Run locally: `PORT=8010 python -m app`, then `VITE_API_URL=http://127.0.0.1:8010 npm run dev`. Password reset by email is not available until an email provider is configured.

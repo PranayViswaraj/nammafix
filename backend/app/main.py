@@ -9,7 +9,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from . import db, errors, scheduler
 from .config import get_settings
 from .middleware import Core
-from .routers import account, admin, auth, customer, ops, public, reports, technician
+from .routers import data, files, account, admin, auth, customer, ops, public, reports, technician
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
     app.add_middleware(Core)
     errors.install(app)
     app.include_router(ops.router)
-    for r in (auth.router, public.router, customer.router, technician.router, account.router, admin.router, reports.router):
+    for r in (auth.router, data.router, files.router, public.router, customer.router, technician.router, account.router, admin.router, reports.router):
         app.include_router(r, prefix="/api/v1")
     return app
 

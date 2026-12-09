@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     auth_rate_limit_per_min: int = 10
     scheduler_enabled: bool = True
     pool_max: int = 10
+    storage_dir: str = ".storage"
+    max_upload_mb: int = 5
 
     @field_validator("auth_mode")
     @classmethod
