@@ -8,6 +8,20 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 PHONE = r"^[+0-9 ]{10,15}$"
 
 
+Gender = Literal["FEMALE", "MALE", "OTHER", "PREFER_NOT_TO_SAY"]
+
+
+def _check_dob(v: date | None) -> date | None:
+    if v is None:
+        return v
+    today = date.today()
+    if v < date(1900, 1, 1) or v > today:
+        raise ValueError("Enter a valid date of birth.")
+    if (today.year - v.year - ((today.month, today.day) < (v.month, v.day))) < 18:
+        raise ValueError("You must be at least 18 years old.")
+    return v
+
+
 class Model(BaseModel):
     model_config = {"extra": "forbid", "str_strip_whitespace": True}
 
@@ -17,6 +31,13 @@ class RegisterIn(Model):
     password: str = Field(min_length=10, max_length=128)
     full_name: str = Field(min_length=2, max_length=120)
     phone: str | None = Field(default=None, pattern=PHONE)
+    date_of_birth: date | None = None
+    gender: Gender | None = None
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def _adult(cls, v: date | None) -> date | None:
+        return _check_dob(v)
 
 
 class LoginIn(Model):
@@ -37,6 +58,26 @@ class ProfileIn(Model):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
     phone: str | None = Field(default=None, pattern=PHONE)
     marketing_consent: bool | None = None
+    date_of_birth: date | None = None
+    gender: Gender | None = None
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def _adult(cls, v: date | None) -> date | None:
+        return _check_dob(v)
+
+
+class GoogleIn(Model):
+    credential: str = Field(min_length=20, max_length=4096)
+
+
+class ForgotIn(Model):
+    email: EmailStr
+
+
+class ResetIn(Model):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=10, max_length=128)
 
 
 class TokenOut(BaseModel):

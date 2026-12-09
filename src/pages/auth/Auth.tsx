@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isConfigured, supabase, usingApi } from '../../lib/supabase'
-import { API_URL } from '../../lib/api'
+import { API_URL, api } from '../../lib/api'
 import { useAction } from '../../components/ui'
 import { usePageMeta } from '../../lib/hooks'
 import { Photo } from '../../components/Photo'
@@ -9,6 +9,7 @@ import { Glyph } from '../../components/Glyphs'
 import { Logo } from '../../components/Logo'
 
 const PHONE = /^[+0-9 ]{10,15}$/
+const maxDob = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toISOString().slice(0, 10) }
 const SLIDES = [
   { slug: 'plumbing', i: 0, line: 'Leaks and taps, fixed properly', sub: 'Plumbers who are identity-checked and skill-assessed before their first job.' },
   { slug: 'electrical', i: 0, line: 'Safe wiring, written estimates', sub: 'Anything beyond a simple swap is quoted in writing. You approve before work starts.' },
@@ -50,6 +51,25 @@ function Status() {
   return null
 }
 
+declare global { interface Window { google?: any } }
+function GoogleButton({ onDone, onError }: { onDone: () => void; onError: (m: string) => void }) {
+  const [cid, setCid] = useState<string | null | undefined>(undefined)
+  useEffect(() => { if (usingApi) api.auth.providers().then(p => setCid(p.google_client_id)).catch(() => setCid(null)); else setCid(null) }, [])
+  useEffect(() => {
+    if (!cid) return
+    const init = () => {
+      window.google?.accounts.id.initialize({ client_id: cid, callback: async (r: { credential: string }) => { const { error } = await api.auth.signInWithGoogle(r.credential); if (error) onError(error.message); else onDone() } })
+      const el = document.getElementById('gbtn'); if (el) window.google?.accounts.id.renderButton(el, { theme: 'outline', size: 'large', width: 380, text: 'continue_with', shape: 'pill' })
+    }
+    if (window.google) { init(); return }
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = init; document.head.appendChild(sc)
+  }, [cid])
+  if (cid === undefined) return null
+  return <><div className="adivider"><span>or continue with</span></div>
+    {cid ? <div id="gbtn" className="gbtn" /> : <button type="button" className="btn ghost abtn" disabled title="Not enabled yet">Continue with Google <small>(coming soon)</small></button>}
+    <div className="adivider"><span>or use email</span></div></>
+}
+
 function Field({ id, label, hint, right, ...p }: React.InputHTMLAttributes<HTMLInputElement> & { id: string; label: string; hint?: string; right?: ReactNode }) {
   return <div className="afield"><label htmlFor={id}>{label}</label><div className="ainput"><input id={id} {...p} />{right}</div>{hint && <small>{hint}</small>}</div>
 }
@@ -78,6 +98,7 @@ export function Login() {
     if (ok) nav(from, { replace: true })
   }}>
     <h1>Welcome back</h1><p className="asub">Log in to manage your bookings and track your technician.</p>{msg}
+    <GoogleButton onDone={() => nav(from, { replace: true })} onError={m => run(async () => { throw new Error(m) })} />
     <Field id="e" label="Email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
     <Password id="p" label="Password" value={password} onChange={setPassword} auto="current-password" />
     <div className="arow"><span /><Link to="/forgot-password">Forgot password?</Link></div>
@@ -89,7 +110,7 @@ export function Login() {
 
 export function Register() {
   usePageMeta('Create your account', 'Sign up for NammaFix to book trusted home services in Chennai.')
-  const [f, setF] = useState({ name: '', email: '', phone: '', password: '', consent: false })
+  const [f, setF] = useState({ name: '', email: '', phone: '', dob: '', gender: '', password: '', consent: false })
   const nav = useNavigate()
   const { busy, run, msg } = useAction()
   const set = (k: string, v: string | boolean) => setF(s => ({ ...s, [k]: v }))
@@ -99,17 +120,22 @@ export function Register() {
     await run(async () => {
       const phone = f.phone.trim()
       if (!PHONE.test(phone)) throw new Error('Enter a valid phone number, for example 9876543210.')
+      if (!f.dob) throw new Error('Enter your date of birth.')
+      if (f.dob > maxDob()) throw new Error('You must be at least 18 years old.')
       if (!st.ok) throw new Error('Password needs at least 10 characters, with letters and numbers.')
-      const { data, error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.password, options: { data: { full_name: f.name.trim(), phone }, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + 'login' } })
+      const { data, error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.password, options: { data: { full_name: f.name.trim(), phone, date_of_birth: f.dob, gender: f.gender }, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + 'login' } })
       if (error) throw error
       if (f.consent && data.session) await supabase.from('profiles').update({ marketing_consent: true }).eq('id', data.session.user.id)
       if (data.session) nav('/account'); else nav('/login')
     })
   }}>
     <h1>Create your account</h1><p className="asub">Book verified technicians in Chennai. Free to join, pay only after the job.</p>{msg}
+    <GoogleButton onDone={() => nav('/account')} onError={m => run(async () => { throw new Error(m) })} />
     <Field id="n" label="Full name" required maxLength={120} autoComplete="name" placeholder="As on your ID" value={f.name} onChange={e => set('name', e.target.value)} />
     <Field id="e" label="Email" type="email" required autoComplete="email" placeholder="you@example.com" value={f.email} onChange={e => set('email', e.target.value)} />
     <Field id="ph" label="Phone" type="tel" required autoComplete="tel" placeholder="+91 98765 43210" hint="Shared with your technician only after they accept a job." value={f.phone} onChange={e => set('phone', e.target.value)} />
+    <div className="arow2"><Field id="dob" label="Date of birth" type="date" required max={maxDob()} min="1900-01-01" autoComplete="bday" hint="You must be 18 or older." value={f.dob} onChange={e => set('dob', e.target.value)} />
+      <div className="afield"><label htmlFor="gen">Gender (optional)</label><div className="ainput"><select id="gen" value={f.gender} onChange={e => set('gender', e.target.value)}><option value="">Prefer not to say</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></select></div></div></div>
     <Password id="pw" label="Password" value={f.password} onChange={v => set('password', v)} auto="new-password" hint="At least 10 characters, with letters and numbers." />
     <div className={`meter m${st.n}`} aria-live="polite"><span><i /><i /><i /><i /></span><em>{st.label}</em></div>
     <label className="acheck"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} /> Send me offers and reminders (optional)</label>
@@ -132,11 +158,11 @@ export function ForgotPassword() {
 }
 
 export function ResetPassword() {
-  const [pw, setPw] = useState(''); const nav = useNavigate()
+  const [pw, setPw] = useState(''); const nav = useNavigate(); const token = new URLSearchParams(useLocation().search).get('token') ?? ''
   const { busy, run, msg } = useAction()
-  return <Shell><form onSubmit={async e => { e.preventDefault(); const ok = await run(async () => { if (!strength(pw).ok) throw new Error('Password needs at least 10 characters, with letters and numbers.'); const { error } = await supabase.auth.updateUser({ password: pw }); if (error) throw error; return true }, 'Password updated.'); if (ok) setTimeout(() => nav('/account'), 800) }}>
-    <h1>Choose a new password</h1>{msg}
+  return <Shell><form onSubmit={async e => { e.preventDefault(); const ok = await run(async () => { if (!strength(pw).ok) throw new Error('Password needs at least 10 characters, with letters and numbers.'); const { error } = await api.auth.resetWithToken(token, pw); if (error) throw error; return true }, 'Password updated. You can log in now.'); if (ok) setTimeout(() => nav('/login'), 1200) }}>
+    <h1>Choose a new password</h1>{!token && <p className="authwarn">This link is missing its reset token. Request a new one from <Link to="/forgot-password">Forgot password</Link>.</p>}{msg}
     <Password id="p" label="New password" value={pw} onChange={setPw} auto="new-password" hint="At least 10 characters, with letters and numbers." />
-    <button className="btn abtn" disabled={busy}>Update password</button>
+    <button className="btn abtn" disabled={busy || !token}>Update password</button>
   </form></Shell>
 }

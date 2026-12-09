@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     storage_dir: str = ".storage"
     max_upload_mb: int = 5
     # S3-compatible object storage (Neon storage, Cloudflare R2, AWS S3...). When s3_bucket is empty, files go to storage_dir.
+    google_client_id: str = ""   # Google OAuth web client id (public). Empty = Google sign-in disabled.
+    email_api_key: str = ""      # Resend API key. Empty = email features disabled.
+    email_from: str = "NammaFix <onboarding@resend.dev>"
+    site_url: str = "https://pranayviswaraj.github.io/nammafix"
     storage_backend: str = "disk"  # disk | db | s3 (s3 is used automatically when s3_bucket is set)
     s3_bucket: str = ""
     s3_endpoint_url: str = ""

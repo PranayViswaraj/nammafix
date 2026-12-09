@@ -45,12 +45,24 @@ export function Addresses() {
 export function Profile() {
   const { profile, session, refresh } = useAuth()
   const [name, setName] = useState(profile?.full_name ?? ''); const [phone, setPhone] = useState(profile?.phone ?? ''); const [consent, setConsent] = useState(profile?.marketing_consent ?? false)
+  const [dob, setDob] = useState(profile?.date_of_birth ?? ''); const [gender, setGender] = useState(profile?.gender ?? ''); const [copied, setCopied] = useState(false)
+  const addr = useAsync(async () => (await supabase.from('customer_addresses').select('id', { count: 'exact', head: true })).count ?? 0, [])
   const { busy, run, msg } = useAction()
-  return <form className="card" style={{ maxWidth: 460 }} onSubmit={e => { e.preventDefault(); run(async () => { const { error } = await supabase.from('profiles').update({ full_name: name, phone: phone || null, marketing_consent: consent }).eq('id', session!.user.id); if (error) throw error; await refresh() }, 'Profile saved.') }}>
-    <h1>Profile</h1>{msg}<p className="muted small">{session?.user.email}</p>
+  const maxDob = (() => { const d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toISOString().slice(0, 10) })()
+  const age = dob ? Math.floor((Date.now() - new Date(dob).getTime()) / 31557600000) : null
+  const steps = [!!name, !!phone, !!dob, (addr.data ?? 0) > 0]; const pct = Math.round(25 * steps.filter(Boolean).length)
+  return <form className="card" style={{ maxWidth: 520 }} onSubmit={e => { e.preventDefault(); run(async () => { if (dob && dob > maxDob) throw new Error('You must be at least 18 years old.'); const { error } = await supabase.from('profiles').update({ full_name: name, phone: phone || null, marketing_consent: consent, date_of_birth: dob || null, gender: gender || null }).eq('id', session!.user.id); if (error) throw error; await refresh() }, 'Profile saved.') }}>
+    <h1>Profile</h1>{msg}
+    <p className="muted small" style={{ margin: 0 }}>Your NammaFix user ID</p>
+    <div className="uid"><code>{profile?.public_id ?? '…'}</code><button type="button" className="btn sm ghost" onClick={() => { navigator.clipboard?.writeText(profile?.public_id ?? ''); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? 'Copied' : 'Copy'}</button></div>
+    <p className="small" style={{ margin: 0 }}>Profile {pct}% complete{pct < 100 && !steps[3] ? ' · add an address under Addresses' : ''}</p><div className="compl"><i style={{ width: `${pct}%` }} /></div>
+    <p className="muted small">{session?.user.email}{profile?.auth_provider === 'google' ? ' · signed in with Google' : ''}</p>
     <label htmlFor="n">Full name</label><input id="n" value={name} maxLength={120} onChange={e => setName(e.target.value)} required />
-    <label htmlFor="p">Phone</label><input id="p" value={phone} onChange={e => setPhone(e.target.value)} />
+    <label htmlFor="p">Phone</label><input id="p" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+    <label htmlFor="d">Date of birth{age !== null && age >= 0 ? ` (age ${age})` : ''}</label><input id="d" type="date" value={dob} max={maxDob} min="1900-01-01" onChange={e => setDob(e.target.value)} />
+    <label htmlFor="g">Gender (optional)</label><select id="g" value={gender} onChange={e => setGender(e.target.value)}><option value="">Prefer not to say</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></select>
     <label style={{ fontWeight: 400 }}><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to receive offers and reminders</label>
+    <p className="muted small">We use these details to run your bookings and keep technicians and customers safe. See our <Link to="/privacy">Privacy Policy</Link>.</p>
     <p><button className="btn" disabled={busy}>Save</button></p></form>
 }
 

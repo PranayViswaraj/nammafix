@@ -170,3 +170,9 @@ svg.glyph{max-width:none;flex:none}
 .authdots button{min-height:0!important;min-width:0!important;height:5px}
 @media(max-width:900px){.authside{min-height:0;height:190px}.authcopy{padding:18px 20px;gap:10px}.authcopy ul.authpoints,.authcopy .authnote,.authcopy .authdots,.authhead p{display:none}.authhead h2{font-size:1.3rem}.authmain{padding:22px 18px}.authwrap{margin-top:0}}
 .authshade{background:linear-gradient(180deg,rgba(20,14,70,.6),rgba(20,14,70,.25) 25%,rgba(20,14,70,.88) 58%,rgba(20,14,70,.96))}.authhead h2,.authhead p{text-shadow:0 2px 14px rgba(10,6,50,.6)}
+.adivider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;margin:14px 0}.adivider:before,.adivider:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;justify-content:center;min-height:44px}.btn.ghost.abtn{margin:0}.btn.ghost.abtn small{opacity:.7}
+.arow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.arow2{grid-template-columns:1fr}}
+.ainput select{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font-size:1rem}
+.uid{display:flex;align-items:center;gap:10px;background:#f1effc;border:1px dashed var(--accent);border-radius:14px;padding:12px 16px;margin:6px 0 16px}.uid code{font-size:1.15rem;font-weight:800;letter-spacing:.06em;color:var(--accent)}.uid button{margin-left:auto}
+.compl{height:8px;border-radius:9px;background:#e6e3f5;overflow:hidden;margin:6px 0 4px}.compl i{display:block;height:100%;background:linear-gradient(90deg,#6350f0,#46a758);transition:width .6s}

@@ -116,8 +116,8 @@ export const api = {
       if (!r.ok) return { data: { session: null }, error: toErr(r) }
       setSession(r.body, 'SIGNED_IN'); return { data: { session: current }, error: null }
     },
-    async signUp(c: { email: string; password: string; options?: { data?: { full_name?: string; phone?: string } } }) {
-      const r = await call('/auth/register', { method: 'POST', json: { email: c.email, password: c.password, full_name: c.options?.data?.full_name ?? '', phone: c.options?.data?.phone ?? null } })
+    async signUp(c: { email: string; password: string; options?: { data?: { full_name?: string; phone?: string; date_of_birth?: string; gender?: string } } }) {
+      const r = await call('/auth/register', { method: 'POST', json: { email: c.email, password: c.password, full_name: c.options?.data?.full_name ?? '', phone: c.options?.data?.phone ?? null, date_of_birth: c.options?.data?.date_of_birth || null, gender: c.options?.data?.gender || null } })
       if (!r.ok) return { data: { session: null }, error: toErr(r) }
       setSession(r.body, 'SIGNED_IN'); return { data: { session: current }, error: null }
     },
@@ -125,8 +125,21 @@ export const api = {
       if (current) await call('/auth/logout', { method: 'POST', json: { refresh_token: current.refresh_token } })
       setSession(null, 'SIGNED_OUT'); return { error: null }
     },
-    async resetPasswordForEmail(_email: string, _o?: unknown) {
-      return { data: null, error: { message: 'Password reset by email is not set up yet. Please contact support to reset your password.' } as Err }
+    async resetPasswordForEmail(email: string, _o?: unknown) {
+      const r = await call('/auth/forgot', { method: 'POST', json: { email } })
+      return { data: null, error: r.ok ? null : toErr(r) }
+    },
+    async resetWithToken(token: string, newPassword: string) {
+      const r = await call('/auth/reset', { method: 'POST', json: { token, new_password: newPassword } })
+      return { error: r.ok ? null : toErr(r) }
+    },
+    async signInWithGoogle(credential: string) {
+      const r = await call('/auth/google', { method: 'POST', json: { credential } })
+      if (!r.ok) return { data: { session: null }, error: toErr(r) }
+      setSession(r.body, 'SIGNED_IN'); return { data: { session: current }, error: null }
+    },
+    async providers(): Promise<{ google_client_id: string | null; email_reset: boolean }> {
+      const r = await call('/auth/providers'); return r.ok ? r.body : { google_client_id: null, email_reset: false }
     },
     async updateUser(_a: { password: string }) {
       return { data: null, error: { message: 'Use "Change password" from your account while signed in.' } as Err }
