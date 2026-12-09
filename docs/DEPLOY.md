@@ -1,3 +1,13 @@
+# Deployed architecture (current)
+
+| Part | Where | Address |
+|---|---|---|
+| Website | GitHub Pages (Actions on push to `main`) | https://pranayviswaraj.github.io/nammafix/ |
+| API (FastAPI) | Vercel, project `nammafix-api` | https://nammafix-api.vercel.app (docs at `/docs`) |
+| Database + files | Neon Postgres (uploads stored in `app_files`) | project `bold-lab-72847326` |
+
+Redeploy API: `cd backend && vercel deploy --prod`. Env vars live in Vercel (DATABASE_URL pooled, JWT_SECRET, CORS_ORIGINS, STORAGE_BACKEND=db, SCHEDULER_ENABLED=false). Database changes: `DATABASE_URL=<direct url> python backend/scripts/provision.py`. Offers expire on request traffic (no background loop on serverless). The Render notes below are an alternative host.
+
 # Deploying NammaFix on free tiers
 
 | Part | Where | Cost | Notes |
