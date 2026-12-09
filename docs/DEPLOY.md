@@ -24,9 +24,12 @@ Check `https://<service>.onrender.com/health` and `/docs`.
 ## 4. Connect the website
 GitHub repo → Settings → Secrets and variables → Actions → **Variables** → `VITE_API_URL` = the Render URL. Re-run the Pages workflow.
 
+## 4b. Persistent file storage
+`neon buckets create nammafix-files`, then `neon credentials create --scope storage:read --scope storage:write --name nammafix-api`, and copy the endpoint, region and key pair into the `S3_*` settings in Render.
+
 ## 5. First admin
 Register on the site, then: `DATABASE_URL='…' python scripts/provision.py --admin you@example.com`.
 Use a strong password for that account. Nothing else is created automatically, and no demo data exists.
 
 ## Limits to expect
-Both free tiers sleep when idle (slow first request) and have monthly compute caps. Password reset by email is unavailable until an email provider is added. Uploaded files are stored on the API's disk, which is wiped on every Render free-tier restart; use a paid disk or object storage before accepting real documents.
+Both free tiers sleep when idle (slow first request) and have monthly compute caps. Password reset by email is unavailable until an email provider is added. Without `S3_*` settings, uploads go to the API's disk, which Render's free tier wipes on every restart. Set the `S3_*` variables (Neon object storage or any S3-compatible bucket) before accepting real documents.

@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     pool_max: int = 10
     storage_dir: str = ".storage"
     max_upload_mb: int = 5
+    # S3-compatible object storage (Neon storage, Cloudflare R2, AWS S3...). When s3_bucket is empty, files go to storage_dir.
+    s3_bucket: str = ""
+    s3_endpoint_url: str = ""
+    s3_region: str = "auto"
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
 
     @field_validator("auth_mode")
     @classmethod

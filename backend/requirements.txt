@@ -8,3 +8,4 @@ argon2-cffi>=23.1
 pytest>=8
 httpx>=0.27
 python-multipart
+boto3

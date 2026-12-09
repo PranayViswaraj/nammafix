@@ -22,3 +22,13 @@ services:
         value: "900"           # keeps a free, sleeping database from being woken every minute
       - key: POOL_MAX
         value: "5"
+      - key: S3_BUCKET
+        value: nammafix-files
+      - key: S3_ENDPOINT_URL
+        sync: false            # from `neon env pull` (AWS_ENDPOINT_URL_S3)
+      - key: S3_REGION
+        sync: false            # AWS_REGION
+      - key: S3_ACCESS_KEY_ID
+        sync: false            # AWS_ACCESS_KEY_ID
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false            # AWS_SECRET_ACCESS_KEY

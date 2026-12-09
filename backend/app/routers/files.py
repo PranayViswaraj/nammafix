@@ -8,6 +8,7 @@ import hmac
 import time
 from pathlib import Path
 
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -35,6 +36,14 @@ def _safe(bucket: str, path: str) -> Path:
     return full
 
 
+def _s3():
+    import boto3
+    from botocore.config import Config
+    c = get_settings()
+    return boto3.client("s3", region_name=c.s3_region, endpoint_url=c.s3_endpoint_url or None, aws_access_key_id=c.s3_access_key_id or None,
+                        aws_secret_access_key=c.s3_secret_access_key or None, config=Config(s3={"addressing_style": "path"}, signature_version="s3v4"))
+
+
 def _sig(bucket: str, path: str, exp: int) -> str:
     return hmac.new(get_settings().jwt_secret.encode(), f"{bucket}|{path}|{exp}".encode(), hashlib.sha256).hexdigest()
 
@@ -50,7 +59,10 @@ async def upload(bucket: str = Form(...), path: str = Form(...), file: UploadFil
     kind = next((v for k, v in MAGIC.items() if data.startswith(k)), None)  # content sniffing, not the client's claim
     if kind is None or (bucket == "booking-photos" and kind == "pdf"):
         raise ApiError(415, "unsupported_type", "Only JPG, PNG or PDF files are accepted.")
-    dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data)
+    if get_settings().s3_bucket:
+        await run_in_threadpool(lambda: _s3().put_object(Bucket=get_settings().s3_bucket, Key=f"{bucket}/{path}", Body=data, ContentType={"jpg": "image/jpeg", "png": "image/png", "pdf": "application/pdf"}[kind]))
+    else:
+        dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data)
     return {"path": path, "size": len(data)}
 
 
@@ -71,6 +83,9 @@ async def sign(b: SignIn, request: Request, u: Principal = Depends(current_user)
         if not ok:
             out.append({"path": p, "url": None}); continue
         exp = int(time.time()) + min(max(b.ttl, 30), 900)
+        if get_settings().s3_bucket:  # short-lived presigned link straight to private object storage
+            url = await run_in_threadpool(lambda: _s3().generate_presigned_url("get_object", Params={"Bucket": get_settings().s3_bucket, "Key": f"{b.bucket}/{p}"}, ExpiresIn=min(max(b.ttl, 30), 900)))
+            out.append({"path": p, "url": url}); continue
         out.append({"path": p, "url": f"{str(request.base_url).rstrip('/')}/api/v1/files/raw?bucket={b.bucket}&path={p}&exp={exp}&sig={_sig(b.bucket, p, exp)}"})
     return {"data": out}
 
