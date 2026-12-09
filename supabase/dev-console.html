@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NammaFix backend test console</title>
+<style>
+:root{--v:#5b49e0}*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f6fb;color:#1c1b33}
+header{background:#13122b;color:#fff;padding:14px 24px}header b{font-size:1.1rem}header span{opacity:.7;margin-left:10px;font-size:.85rem}
+main{display:grid;grid-template-columns:340px 1fr;gap:18px;padding:18px 24px;max-width:1300px;margin:auto}@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #e3e3ef;border-radius:14px;padding:16px}h2{font-size:1rem;margin:0 0 10px}
+input,select,textarea,button{font:inherit;padding:9px 11px;border-radius:9px;border:1px solid #cfcfe2;width:100%;margin:4px 0}button{background:var(--v);color:#fff;border:0;cursor:pointer;font-weight:600}button.g{background:#fff;color:var(--v);border:1px solid var(--v)}
+textarea{font-family:ui-monospace,monospace;min-height:110px}pre{background:#13122b;color:#d8d4ff;padding:14px;border-radius:10px;overflow:auto;max-height:420px;margin:8px 0 0;font-size:.85rem;white-space:pre-wrap}
+.err{color:#ffb4b4}small{color:#5d5d78}.row{display:flex;gap:8px}.row>*{flex:1}
+</style></head><body>
+<header><b>NammaFix backend test console</b><span>Local development only · real RPC functions, real RLS · stand-in auth</span></header>
+<main>
+<div>
+<section><h2>1. Test users</h2><small>Acting as: choose who calls the function (RLS applies exactly as in production).</small>
+<select id="user"></select>
+<input id="email" placeholder="new user email"><input id="name" placeholder="full name (optional)">
+<label><input type="checkbox" id="admin" style="width:auto;min-height:0"> make admin</label>
+<button id="add">Create test user</button></section>
+<section style="margin-top:14px"><h2>Read a table (as acting user)</h2><select id="table"><option>services</option><option>service_areas</option><option>bookings</option><option>notifications</option><option>technicians</option><option>payments</option><option>support_tickets</option></select><button class="g" id="peek">Show rows</button></section>
+</div>
+<div>
+<section><h2>2. Call a function</h2><select id="fn"></select><small id="sig"></small>
+<textarea id="args" spellcheck="false">{}</textarea>
+<small>Arguments as JSON using the parameter names shown above, e.g. {"p_service":"…uuid…"}</small>
+<button id="call">Call function</button><pre id="out">Ready.</pre></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let fns=[];
+async function api(p,b){const r=await fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{});return r.json()}
+const show=v=>{$('out').className=v&&v.error?'err':'';$('out').textContent=JSON.stringify(v,null,2)}
+async function users(){const u=await api('/api/users');$('user').innerHTML='<option value="">(anonymous visitor)</option>'+u.map(x=>`<option value="${x.id}">${x.email} [${(x.roles||[]).join(',')||'no role'}]</option>`).join('')}
+async function init(){await users();fns=await api('/api/functions');$('fn').innerHTML=fns.map(f=>`<option>${f.name}</option>`).join('');sig()}
+function sig(){const f=fns.find(x=>x.name===$('fn').value);if(f){$('sig').textContent=` (${f.args}) → ${f.returns}`}}
+$('fn').onchange=sig;
+$('add').onclick=async()=>{const r=await api('/api/users',{email:$('email').value,name:$('name').value,admin:$('admin').checked});show(r);await users()};
+$('call').onclick=async()=>{let a={};try{a=JSON.parse($('args').value||'{}')}catch(e){return show({error:'Arguments are not valid JSON'})}show(await api('/api/rpc',{fn:$('fn').value,args:a,user:$('user').value||null}))};
+$('peek').onclick=async()=>show(await api('/api/sql',{table:$('table').value,user:$('user').value||null}));
+init();
+</script></body></html>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Glyph } from '../../components/Glyphs'
 import { Icon } from '../../components/icons'
 import { PageHero } from '../../components/PageHero'
 import { useAsync, usePageMeta } from '../../lib/hooks'
@@ -22,6 +23,7 @@ export function About() {
     <p>We are expanding city by city, only where we can serve customers well.</p><p><Link className="btn" to="/services">Browse services</Link></p></div>
 }
 
+const SG = ['home', 'calendar', 'code', 'user', 'rupee', 'chat']
 const FLOWS: Record<string, { label: string; blurb: string; steps: [string, string][] }> = {
   fixed: { label: 'Fixed-price', blurb: 'For well-defined jobs where the price is set in advance.', steps: [
     ['Choose a service', 'See the price on the service page before you commit.'], ['Pick address and slot', 'Select where and when. Only open localities can book.'],
@@ -44,7 +46,7 @@ export function HowItWorks() {
       <div className="hiw">
         <div key={k} className="timeline">
           <p className="muted" style={{ marginTop: 0 }}>{f.blurb}</p>
-          {f.steps.map(([t, d], i) => <div className="tstep" key={t} style={{ animationDelay: `${i * 70}ms` }}><span className="tnum">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></div>)}
+          {f.steps.map(([t, d], i) => <div className="tstep" key={t} style={{ animationDelay: `${i * 70}ms` }}><span className="tnum">{i + 1}</span><Glyph name={SG[i]} size={56} className="tglyph" /><div><h3>{t}</h3><p>{d}</p></div></div>)}
         </div>
         <aside className="hiwside">
           <div className="card"><div className="eyebrow">Our promises</div><ul className="checklist">

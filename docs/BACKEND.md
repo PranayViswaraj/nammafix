@@ -30,6 +30,8 @@ Verified by `npm run test:db`: 116 checks against a throwaway PostgreSQL
 - `npm run db:local` – persistent local Postgres (port 54322, data in `.localdb/`) with the schema applied, for inspecting tables in any SQL client.
   It has no HTTP API, so the web app cannot use it. For the full local stack run `supabase start` (needs Docker; `supabase/config.toml` is included), then point `.env.local` at the URL/anon key it prints.
 
+- `npm run db:api` – **backend test console** at http://127.0.0.1:54330: pick or create a test user (optionally admin), choose any public RPC function, send JSON arguments and see the real result, or peek at a table with that user's row-level security applied. Runs on the persistent local Postgres, localhost only, dev only. A hosted URL requires your Supabase project.
+
 ## Known limits (not built, by design)
 - No SMS/OTP provider: phone verification is an admin call. No payment gateway: cash/UPI are recorded and verified manually.
 - Email delivery uses Supabase's built-in mailer (rate-limited); configure custom SMTP before launch.

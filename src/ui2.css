@@ -99,3 +99,13 @@ svg.catart{width:100%!important;height:auto!important}
 .cta{border-radius:28px}
 .cat .cardart{width:calc(100% + 52px)!important;margin:-26px -26px 16px;border-radius:20px 20px 0 0;aspect-ratio:2.4/1}
 @media(max-width:560px){.navframe{padding:6px 8px 6px 12px;gap:6px}.navframe .tools{gap:4px}.navframe .iconbtn{width:40px;min-width:40px}.navframe .btn.sm.wa{padding:0 12px}.logo b{font-size:1.05rem}.logo .lmark{width:32px;height:32px}}
+
+/* v9: varied artwork */
+.itemart{display:grid;place-items:center;aspect-ratio:2/1.15;overflow:hidden}.itemart .glyph{filter:drop-shadow(0 8px 10px rgba(31,27,77,.18))}
+.scard:hover .gfloat{animation-duration:2.4s}.gfloat{animation:gf 5s ease-in-out infinite}@keyframes gf{50%{transform:translateY(-6px) rotate(-3deg)}}
+.spotart{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:230px;height:200px;border-radius:28px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+@media(max-width:700px){.spotart{display:none}}
+.fopt .glyph{margin-bottom:8px}
+.tstep .tglyph{margin-left:auto;flex:none;align-self:center;opacity:.95}@media(max-width:600px){.tstep .tglyph{display:none}}
+@media(prefers-reduced-motion:reduce){.gfloat{animation:none}}
+svg.glyph{max-width:none;flex:none}

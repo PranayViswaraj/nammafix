@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Icon, catIcon } from '../icons'
+import { Icon } from '../icons'
+import { Glyph } from '../Glyphs'
 import { Reveal } from '../motion'
 import { PLANNED } from '../../pages/public/planned'
 import { useCatalogue } from '../../lib/catalogue'
@@ -19,6 +20,7 @@ const GUIDE: Record<string, { issues: [string, string][]; prep: string[] }> = {
     prep: ['Note the brand and how old the unit is.', 'Check whether the water supply to the unit is on.', 'Keep the last service record if you have one.'] },
 }
 
+const FG: Record<string, string> = { plumbing: 'tap', electrical: 'bulb', carpentry: 'door', 'appliance-repair': 'washer', 'water-purifier': 'purifier' }
 export function Finder() {
   const [cat, setCat] = useState<string | null>(null)
   const [issue, setIssue] = useState<string | null>(null)
@@ -33,7 +35,7 @@ export function Finder() {
     <Reveal><div className="finder">
       <div className="fsteps" aria-hidden="true">{['Area', 'Problem', 'Next steps'].map((s, i) => <span key={s} className={i === step ? 'on' : i < step ? 'done' : ''}><b>{i < step ? '✓' : i + 1}</b>{s}</span>)}</div>
       <div className="fbody" key={step}>
-        {step === 0 && <div className="fgrid">{PLANNED.map(p => { const I = Icon[catIcon(p.slug)]; return <button key={p.slug} className="fopt" onClick={() => setCat(p.slug)}><I /><b>{p.name}</b><small>{p.tag}</small></button> })}</div>}
+        {step === 0 && <div className="fgrid">{PLANNED.map(p => { return <button key={p.slug} className="fopt" onClick={() => setCat(p.slug)}><Glyph name={FG[p.slug]} size={54} /><b>{p.name}</b><small>{p.tag}</small></button> })}</div>}
         {step === 1 && g && <><p className="fq">What is happening with your <b>{c!.name.toLowerCase()}</b>?</p><div className="fchips">{g.issues.map(([l, k]) => <button key={k} className="fchip" onClick={() => setIssue(l)}>{l}</button>)}</div></>}
         {step === 2 && g && c && <div className="fresult">
           <div><span className={`badge ${live ? 'green' : 'yellow'}`}>{live ? 'Available to book' : 'Opening soon'}</span><h3>{c.name}: {issue}</h3>

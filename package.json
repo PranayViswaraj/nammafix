@@ -12,7 +12,8 @@
     "sitemap": "node scripts/generate-sitemap.mjs",
     "prebuild": "node scripts/generate-sitemap.mjs",
     "db:bundle": "node scripts/bundle-sql.mjs",
-    "db:local": "node supabase/local.mjs"
+    "db:local": "node supabase/local.mjs",
+    "db:api": "node supabase/dev-api.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

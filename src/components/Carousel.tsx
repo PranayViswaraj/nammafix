@@ -1,3 +1,4 @@
+import { Glyph } from './Glyphs'
 import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
@@ -15,7 +16,7 @@ export function Row({ label, children }: { label: string; children: ReactNode })
   </div>
 }
 
-export interface Slide { id: string; eyebrow: string; title: string; text: string; to: string; cta: string; tone: string }
+export interface Slide { id: string; eyebrow: string; title: string; text: string; to: string; cta: string; tone: string; glyph: string }
 
 /** Auto-advancing banner carousel with pause control, dots and reduced-motion support. */
 export function Spotlight({ slides }: { slides: Slide[] }) {
@@ -27,7 +28,7 @@ export function Spotlight({ slides }: { slides: Slide[] }) {
   return <section className="spot" aria-roledescription="carousel" aria-label="Why NammaFix" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
     <div className={`spotslide ${s.tone}`} key={s.id} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} aria-live={play ? 'off' : 'polite'}>
       <div><div className="eyebrow">{s.eyebrow}</div><h3>{s.title}</h3><p>{s.text}</p><Link className="btn" to={s.to}>{s.cta}</Link></div>
-      <div className="spotnum" aria-hidden="true">0{i + 1}</div>
+      <div className="spotart" aria-hidden="true"><Glyph name={s.glyph} size={190} className="gfloat" /></div>
     </div>
     <div className="spotctl"><div role="tablist" aria-label="Choose slide">{slides.map((x, k) => <button key={x.id} role="tab" aria-selected={k === i} aria-label={`Slide ${k + 1}: ${x.title}`} className={k === i ? 'on' : ''} onClick={() => setI(k)} />)}</div>
       <button type="button" className="rbtn sm" onClick={() => setPlay(p => !p)} aria-label={play ? 'Pause slideshow' : 'Play slideshow'}>{play ? '❚❚' : '▶'}</button></div>

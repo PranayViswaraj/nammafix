@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Panel } from '../../components/Hero'
 import { IsoCity } from '../../components/IsoCity'
 import { UCHero } from '../../components/UCHero'
-import { CatArt } from '../../components/Art'
+import { ItemArt } from '../../components/Glyphs'
 import { Row, Spotlight, type Slide } from '../../components/Carousel'
 import { usePublicStats } from '../../lib/stats'
 import { Icon } from '../../components/icons'
@@ -19,10 +19,10 @@ export { useCatalogue, priceLabel } from '../../lib/catalogue'
 
 
 const SLIDES: Slide[] = [
-  { id: 'verify', eyebrow: 'Trust', title: 'Technicians are verified before they get a single job', text: 'Identity document, phone call, a reference and a skills assessment: all five checks pass, and an admin approves, before a technician can be assigned.', to: '/become-a-technician', cta: 'How technicians join', tone: 't1' },
-  { id: 'estimate', eyebrow: 'Pricing', title: 'No chargeable work without your approval', text: 'For inspection jobs the technician sends an itemised written estimate: labour, materials, extras and tax. You approve or reject it in the app.', to: '/how-it-works', cta: 'See how it works', tone: 't2' },
-  { id: 'code', eyebrow: 'Safety', title: 'A 4-digit arrival code protects your door', text: 'Share the code only when the technician arrives. It confirms the right person turned up, and the visit cannot start without it.', to: '/how-it-works', cta: 'Learn more', tone: 't3' },
-  { id: 'flex', eyebrow: 'Flexibility', title: 'Plans change. Reschedule in a tap', text: 'Move your slot up to twice before the technician arrives, or cancel while the job has not started. Everything is on record.', to: '/services', cta: 'Browse services', tone: 't4' },
+  { id: 'verify', glyph: 'shield', eyebrow: 'Trust', title: 'Technicians are verified before they get a single job', text: 'Identity document, phone call, a reference and a skills assessment: all five checks pass, and an admin approves, before a technician can be assigned.', to: '/become-a-technician', cta: 'How technicians join', tone: 't1' },
+  { id: 'estimate', glyph: 'receipt', eyebrow: 'Pricing', title: 'No chargeable work without your approval', text: 'For inspection jobs the technician sends an itemised written estimate: labour, materials, extras and tax. You approve or reject it in the app.', to: '/how-it-works', cta: 'See how it works', tone: 't2' },
+  { id: 'code', glyph: 'code', eyebrow: 'Safety', title: 'A 4-digit arrival code protects your door', text: 'Share the code only when the technician arrives. It confirms the right person turned up, and the visit cannot start without it.', to: '/how-it-works', cta: 'Learn more', tone: 't3' },
+  { id: 'flex', glyph: 'calendar', eyebrow: 'Flexibility', title: 'Plans change. Reschedule in a tap', text: 'Move your slot up to twice before the technician arrives, or cancel while the job has not started. Everything is on record.', to: '/services', cta: 'Browse services', tone: 't4' },
 ]
 
 const CAPS: { who: string; tag: string; items: [string, string][] }[] = [
@@ -53,7 +53,7 @@ export default function Home() {
       <section className="block tight"><div className="container">
         <div className="rowhead"><div><h2>Services we are opening in Chennai</h2><p className="muted">A service goes live only when verified technicians are ready for it.</p></div><Link className="btn ghost" to="/services">See all</Link></div>
         <Row label="Services">{PLANNED.flatMap(p => p.items.map(it => ({ p, it }))).map(({ p, it }) => { const live = liveSlugs.has(p.slug); return <Link key={p.slug + it} to={`/services/${p.slug}`} className="scard">
-          <CatArt slug={p.slug} /><div className="sbody"><b>{it}</b><span className="muted small">{p.name}</span><span className={`ucst ${live ? 'on' : ''}`}>{live ? 'Book now' : 'Opening soon'}</span></div></Link> })}</Row>
+          <ItemArt name={it} /><div className="sbody"><b>{it}</b><span className="muted small">{p.name}</span><span className={`ucst ${live ? 'on' : ''}`}>{live ? 'Book now' : 'Opening soon'}</span></div></Link> })}</Row>
       </div></section>
 
       <Finder />
