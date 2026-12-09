@@ -36,6 +36,38 @@ function EstimateForm({ bookingId, onDone }: { bookingId: string; onDone: () => 
     <p><strong>Total: {inr(total)}</strong></p><button className="btn" disabled={busy || total <= 0}>Send to customer</button></form>
 }
 
+
+function ArrivalCode({ id }: { id: string }) {
+  const { data } = useAsync(async () => ((await supabase.from('booking_codes').select('code').eq('booking_id', id).maybeSingle()).data?.code ?? null) as string | null, [id])
+  if (!data) return null
+  return <div className="card codecard"><div className="eyebrow">Arrival code</div><div className="codebox" aria-label={`Arrival code ${data.split('').join(' ')}`}>{data.split('').map((d, i) => <b key={i}>{d}</b>)}</div>
+    <p className="small muted" style={{ margin: 0 }}>Share this 4-digit code with the technician only when they reach your door. It confirms the right person has arrived.</p></div>
+}
+
+function ArrivalForm({ id, onDone }: { id: string; onDone: () => void }) {
+  const [code, setCode] = useState(''); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr(null)
+    try {
+      const r = await rpc<string>('verify_arrival', { p_booking: id, p_code: code })
+      if (r === 'OK') onDone(); else setErr(r === 'LOCKED' ? 'Too many wrong codes. Ask NammaFix support to issue a new code.' : 'That code is not correct. Ask the customer to check their booking.')
+    } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
+  }
+  return <form onSubmit={submit}><label htmlFor="ac">Customer arrival code</label>
+    <input id="ac" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} required autoComplete="off" placeholder="4-digit code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} style={{ maxWidth: 160, letterSpacing: '.4em', textAlign: 'center' }} />
+    {err && <p className="alert err" role="alert">{err}</p>}<p><button className="btn" disabled={busy || code.length !== 4}>Confirm arrival</button></p></form>
+}
+
+function Reschedule({ b, onDone }: { b: Booking & { reschedule_count?: number }; onDone: () => void }) {
+  const [when, setWhen] = useState(''); const { busy, run, msg } = useAction()
+  const left = 2 - (b.reschedule_count ?? 0)
+  if (left <= 0) return <div className="card" style={{ margin: '16px 0' }}><h3>Reschedule</h3><p className="muted small">You have used both reschedules for this booking. Contact support if you need a change.</p></div>
+  return <form className="card" style={{ margin: '16px 0' }} onSubmit={e => { e.preventDefault(); run(async () => { await rpc('reschedule_booking', { p_booking: b.id, p_start: new Date(when).toISOString() }); setWhen(''); onDone() }, 'Booking rescheduled.') }}>
+    <h3>Reschedule</h3>{msg}<p className="muted small">Pick a new time between 6am and 8pm. {left} reschedule{left > 1 ? 's' : ''} left.</p>
+    <input type="datetime-local" aria-label="New date and time" required value={when} onChange={e => setWhen(e.target.value)} />
+    <p><button className="btn ghost sm" disabled={busy || !when}>Confirm new time</button></p></form>
+}
+
 export default function BookingDetail() {
   const { id = '' } = useParams()
   const { session, roles } = useAuth()
@@ -89,7 +121,7 @@ export default function BookingDetail() {
         <button className="btn ghost" disabled={act.busy} onClick={() => go(() => rpc('decide_estimate', { p_estimate: e.id, p_approve: false }), 'Estimate rejected.')}>Reject</button></div>}</div>)}</>}
 
     {isTech && <div className="card" style={{ margin: '16px 0' }}><h3>Job actions</h3>
-      {b.status === 'ASSIGNED' && <button className="btn" disabled={act.busy} onClick={() => go(() => rpc('job_action', { p_booking: b.id, p_action: 'arrive' }))}>I have arrived</button>}
+      {b.status === 'ASSIGNED' && <ArrivalForm id={b.id} onDone={reload} />}
       {b.status === 'ARRIVED' && b.booking_type === 'FIXED_PRICE' && <button className="btn" disabled={act.busy} onClick={() => go(() => rpc('job_action', { p_booking: b.id, p_action: 'start' }))}>Start work</button>}
       {b.status === 'ARRIVED' && b.booking_type === 'INSPECTION' && <><EstimateForm bookingId={b.id} onDone={reload} />
         <p><button className="btn ghost sm" disabled={act.busy} onClick={() => confirm('Close with inspection charge only?') && go(() => rpc('job_action', { p_booking: b.id, p_action: 'close_inspection' }))}>Close as inspection only</button></p></>}
@@ -105,6 +137,8 @@ export default function BookingDetail() {
 
     {payment && <div className="card"><h3>Payment</h3><p>{inr(payment.amount)} by {payment.method}{payment.txn_reference ? ` (ref ${payment.txn_reference})` : ''} · <span className={`badge ${payment.status === 'VERIFIED' ? 'green' : 'yellow'}`}>{payment.status === 'VERIFIED' ? 'Verified' : 'Awaiting verification'}</span></p></div>}
 
+    {isCustomer && b.status === 'ASSIGNED' && <ArrivalCode id={b.id} />}
+    {isCustomer && ['PENDING_ASSIGNMENT', 'ASSIGNED'].includes(b.status) && <Reschedule b={b} onDone={reload} />}
     {isCustomer && ['PENDING_ASSIGNMENT', 'ASSIGNED'].includes(b.status) && <div className="card" style={{ margin: '16px 0' }}><h3>Cancel booking</h3>
       <input aria-label="Reason" placeholder="Reason (optional)" value={reason} onChange={e => setReason(e.target.value)} />
       <p><button className="btn danger sm" disabled={act.busy} onClick={() => confirm('Cancel this booking?') && go(() => rpc('cancel_booking', { p_booking: b.id, p_reason: reason }), 'Booking cancelled.')}>Cancel booking</button></p></div>}

@@ -282,3 +282,13 @@ body::before{background:radial-gradient(900px 600px at 75% -10%,rgba(139,124,255
 .logo b span{background:linear-gradient(100deg,#b9b0ff,#6ea8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 [data-theme=light] .logo b span{background:linear-gradient(100deg,#5b49e0,#2f6fe0);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(prefers-reduced-motion:reduce){.logo .roof,.logo .nn{animation:none;stroke-dashoffset:0}.logo .spark{animation:none;opacity:1}}
+
+/* ---------- v7: arrival code, service content, reviews ---------- */
+.codecard{margin:16px 0;background:linear-gradient(150deg,rgba(139,124,255,.16),rgba(110,168,255,.06))!important;border-color:rgba(139,124,255,.4)!important}
+.codebox{display:flex;gap:10px;margin:12px 0}.codebox b{display:grid;place-items:center;width:52px;height:64px;border-radius:14px;font-family:var(--display);font-size:2rem;color:var(--head);background:var(--glass2);border:1px solid var(--line2);animation:fadeUp .5s both}
+.codebox b:nth-child(2){animation-delay:.08s}.codebox b:nth-child(3){animation-delay:.16s}.codebox b:nth-child(4){animation-delay:.24s}
+.svcextra{display:grid;gap:16px;margin-top:20px}
+ul.tick,ul.cross{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}ul.tick li,ul.cross li{position:relative;padding-left:28px}
+ul.tick li::before{content:"✓";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;background:rgba(70,224,160,.16);color:var(--ok)}
+ul.cross li::before{content:"✕";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;background:rgba(255,123,123,.14);color:var(--danger)}
+blockquote.rev{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}blockquote.rev span{color:#f5c76a}blockquote.rev cite{display:block;margin-top:6px;font-size:.8rem;color:var(--muted);font-style:normal}

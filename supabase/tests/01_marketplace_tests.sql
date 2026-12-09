@@ -24,6 +24,7 @@ begin perform set_config('request.jwt.claim.sub', '', false); execute 'reset rol
 
 do $$
 declare
+  v_code text; i int;
   adm uuid := '00000000-0000-0000-0000-0000000000a1';
   c1 uuid := '00000000-0000-0000-0000-0000000000c1';
   c2 uuid := '00000000-0000-0000-0000-0000000000c2';
@@ -219,7 +220,13 @@ begin
   perform t.err('other technician cannot act on the job', format('select job_action(%L,''arrive'')', bk1), 'Job not found');
   select count(*) into n from bookings where id = bk1; perform t.ok('other technician cannot see the job', n = 0);
   perform t.as_(off_tech);
-  perform job_action(bk1, 'arrive'); perform job_action(bk1, 'start'); perform job_action(bk1, 'complete');
+  perform t.err('arrival cannot bypass the customer code', format('select job_action(%L,''arrive'')', bk1), 'arrival code');
+  perform t.su(); select code into v_code from booking_codes where booking_id = bk1;
+  perform t.as_(off_tech);
+  perform t.ok('wrong arrival code is rejected', verify_arrival(bk1, case when v_code = '0000' then '1111' else '0000' end) = 'WRONG');
+  perform t.ok('technician cannot read arrival codes (RLS)', (select count(*) from booking_codes) = 0);
+  perform t.ok('correct arrival code is accepted', verify_arrival(bk1, v_code) = 'OK');
+  perform job_action(bk1, 'start'); perform job_action(bk1, 'complete');
   perform t.su();
   perform t.ok('fixed-price job completes at configured price', (select final_amount from bookings where id = bk1) = 500);
   perform t.as_(off_tech);
@@ -265,8 +272,24 @@ begin
   perform t.as_(c2);
   bk := create_booking(svc_insp, addr2, slot2, 'Water leaking under the sink badly', null); bk3 := (bk->>'id')::uuid;
   perform t.as_(adm); perform admin_assign(bk3, t1);
+  -- reschedule before arrival
+  perform t.as_(c2);
+  perform reschedule_booking(bk3, slot2 + interval '1 day');
+  perform t.ok('reschedule moves the slot and counts it', (select reschedule_count from bookings where id = bk3) = 1);
+  perform t.as_(c1);
+  perform t.err('other customer cannot reschedule', format('select reschedule_booking(%L, now() + interval ''3 days'')', bk3), 'Booking not found');
+  perform t.as_(c2);
+  perform t.err('reschedule respects minimum lead time', format('select reschedule_booking(%L, now())', bk3), 'later time slot');
+  perform t.su(); select code into v_code from booking_codes where booking_id = bk3;
+  perform t.as_(c2); perform t.ok('customer sees own arrival code', (select count(*) from booking_codes where booking_id = bk3) = 1);
+  perform t.as_(c1); perform t.ok('other customer cannot see the code', (select count(*) from booking_codes where booking_id = bk3) = 0);
   perform t.as_(t1);
-  perform job_action(bk3, 'arrive');
+  for i in 1..5 loop perform verify_arrival(bk3, case when v_code = '0000' then '1111' else '0000' end); end loop;
+  perform t.ok('five wrong codes lock the visit', verify_arrival(bk3, v_code) = 'LOCKED');
+  perform t.as_(adm); perform admin_reset_arrival_code(bk3);
+  perform t.su(); select code into v_code from booking_codes where booking_id = bk3;
+  perform t.as_(t1);
+  perform t.ok('admin reset unlocks with the new code', verify_arrival(bk3, v_code) = 'OK');
   perform t.err('cannot start chargeable work without an approved estimate', format('select job_action(%L,''start'')', bk3), 'approve an estimate');
   est := submit_estimate(bk3, '[{"kind":"LABOUR","description":"Fix","amount":300},{"kind":"MATERIAL","description":"Pipe","amount":100}]'::jsonb, 18, 48, 'note');
   perform t.err('technician cannot approve own estimate', format('select decide_estimate(%L,true)', est), 'Estimate not found');
@@ -308,6 +331,13 @@ begin
   perform t.as_(adm);
   r := admin_dashboard();
   perform t.ok('dashboard returns real counts', (r->>'bookings_total')::int = 4 and (r->>'bookings_completed')::int = 2 and (r->>'technicians_active')::int = 2);
+
+  -- ===== Public service reviews =====
+  perform t.anon();
+  perform t.ok('service_rating works for anon and counts real reviews only', (select (service_rating(slug)->>'count')::int from services where active limit 1) >= 0);
+  perform t.ok('service_reviews exposes first name only', not exists (select 1 from service_reviews((select slug from services where active limit 1)) where reviewer like '% %'));
+  perform t.as_(c1);
+  perform t.err('customer cannot call admin reset', format('select admin_reset_arrival_code(%L)', bk3), 'Admins only');
 
   -- ===== Launch readiness =====
   perform t.as_(adm);

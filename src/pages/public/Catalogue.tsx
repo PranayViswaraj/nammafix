@@ -1,7 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Loading } from '../../components/ui'
-import { supabase } from '../../lib/supabase'
-import { useAsync, usePageMeta } from '../../lib/hooks'
+import { supabase, isConfigured } from '../../lib/supabase'
+import { fmtDate, useAsync, usePageMeta } from '../../lib/hooks'
 import { priceLabel, useCatalogue } from './Home'
 import { PLANNED } from './planned'
 import { Icon, catIcon } from '../../components/icons'
@@ -83,8 +83,28 @@ export function ServiceDetail() {
         <p className="muted small">{s.booking_type === 'FIXED_PRICE' ? 'The price shown is the price you pay for this service (excluding any extra work you approve).'
           : 'This is the inspection visit charge. The technician will give you a written estimate; no chargeable work starts unless you approve it.'} Approx. duration {s.duration_minutes} minutes. Pay by cash or UPI after the job.</p>
         <Link className="btn" to={`/book/${s.slug}`}>Book this service</Link></div>
+      <ServiceContent s={s} />
     </div>
   )
+}
+
+
+function ServiceContent({ s }: { s: { slug: string; includes?: string[]; excludes?: string[]; prep_notes?: string[]; warranty_note?: string | null } }) {
+  const rev = useAsync(async () => {
+    if (!isConfigured) return { rating: null as { count: number; average: number | null } | null, list: [] as { rating: number; comment: string | null; reviewer: string | null; created_at: string }[] }
+    const [r, l] = await Promise.all([supabase.rpc('service_rating', { p_slug: s.slug }), supabase.rpc('service_reviews', { p_slug: s.slug })])
+    return { rating: r.data as { count: number; average: number | null } | null, list: (l.data ?? []) as { rating: number; comment: string | null; reviewer: string | null; created_at: string }[] }
+  }, [s.slug])
+  const inc = s.includes ?? [], exc = s.excludes ?? [], prep = s.prep_notes ?? []
+  return <div className="svcextra">
+    {(inc.length > 0 || exc.length > 0) && <div className="grid g2"><div className="card"><h3>What is included</h3><ul className="tick">{inc.map(x => <li key={x}>{x}</li>)}</ul></div>
+      {exc.length > 0 && <div className="card"><h3>Not included</h3><ul className="cross">{exc.map(x => <li key={x}>{x}</li>)}</ul></div>}</div>}
+    {prep.length > 0 && <div className="card"><h3>Before the technician arrives</h3><ul className="tick">{prep.map(x => <li key={x}>{x}</li>)}</ul></div>}
+    {s.warranty_note && <div className="card"><h3>Warranty</h3><p style={{ margin: 0 }}>{s.warranty_note}</p></div>}
+    {rev.data && rev.data.rating && rev.data.rating.count > 0 && <div className="card"><h3>Customer reviews</h3>
+      <p className="stat" style={{ margin: 0 }}>★ {rev.data.rating.average} <span className="small muted">from {rev.data.rating.count} verified booking{rev.data.rating.count > 1 ? 's' : ''}</span></p>
+      {rev.data.list.filter(r => r.comment).map((r, i) => <blockquote key={i} className="rev"><span>{'★'.repeat(r.rating)}</span> {r.comment}<cite>{r.reviewer ?? 'Customer'} · {fmtDate(r.created_at)}</cite></blockquote>)}</div>}
+  </div>
 }
 
 export function AreaPage() {

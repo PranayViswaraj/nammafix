@@ -11,8 +11,9 @@ The backend is a Supabase project (Postgres + Auth + Storage). All business rule
 | Seed + private storage buckets | migration 3 | Chennai, 10 localities (disabled), 5 categories, 23 services (inactive, no prices) |
 | Public counts for the landing page | migration 4 | `public_stats()`, `public_coverage()`: real numbers only |
 | Readiness checklist + offer expiry cron | migration 5 | `admin_readiness()`; pg_cron job if the extension exists |
+| Trust & convenience features | migration 6 | 4-digit arrival code (5 misses lock, admin resets), reschedule (max 2), service content (included/excluded/prep/warranty), public service reviews (first name only) |
 
-Verified by `npm run test:db`: 102 checks against a throwaway PostgreSQL 
+Verified by `npm run test:db`: 116 checks against a throwaway PostgreSQL 
 (roles, RLS isolation, matching, estimates, commissions, settlements, notifications, readiness).
 
 ## Connect your Supabase project

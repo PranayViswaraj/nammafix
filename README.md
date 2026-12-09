@@ -12,12 +12,13 @@ npm run dev
 
 ## Set up Supabase (one time)
 1. Create a Supabase project (choose a region near India, e.g. Mumbai `ap-south-1`).
-2. Apply the schema: paste `supabase/bundle.sql` into the SQL Editor (run once), or `supabase db push` with the Supabase CLI. The bundle contains these five migrations in order:
+2. Apply the schema: paste `supabase/bundle.sql` into the SQL Editor (run once), or `supabase db push` with the Supabase CLI. The bundle contains these six migrations in order:
    - `supabase/migrations/20261208000001_core_schema.sql`
    - `supabase/migrations/20261208000002_business_logic.sql`
    - `supabase/migrations/20261208000003_seed_and_storage.sql`
    - `supabase/migrations/20261208000004_public_stats.sql`
    - `supabase/migrations/20261208000005_readiness_and_scheduling.sql`
+   - `supabase/migrations/20261208000006_trust_features.sql`
 3. Auth settings: enable Email provider, require email confirmation, set Site URL to your domain and add `https://YOUR-DOMAIN/login` and `/reset-password` to redirect URLs.
 4. **Create the first admin** (roles can never be self-assigned). Register normally on the site, then in the SQL Editor:
    ```sql
@@ -39,7 +40,7 @@ npm run dev
 
 ## Tests
 ```bash
-npm run test:db     # applies all migrations to a throwaway embedded Postgres and runs 102 role/RLS/workflow tests
+npm run test:db     # applies all migrations to a throwaway embedded Postgres and runs 116 role/RLS/workflow tests
 npm run build       # type-check + production build
 ```
 
