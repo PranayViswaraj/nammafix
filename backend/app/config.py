@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     access_ttl_min: int = 30
     refresh_ttl_days: int = 14
-    cors_origins: str = "http://127.0.0.1:5199"
+    cors_origins: str = "http://127.0.0.1:5199,http://localhost:5199,http://127.0.0.1:5173,http://localhost:5173"
     rate_limit_per_min: int = 120
     auth_rate_limit_per_min: int = 10
     scheduler_enabled: bool = True
