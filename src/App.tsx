@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout, RequireRole } from './components/Layout'
 import { AuthProvider } from './lib/auth'
+import { BackToTop, ErrorBoundary, NotFound, Ripple, ToastHost } from './components/Extras2'
 import { track } from './lib/analytics'
 import { AdminLayout, AdminBookings, Customers, Dashboard } from './pages/admin/Admin'
 import { AdminCatalogue } from './pages/admin/AdminCatalogue'
@@ -21,7 +22,7 @@ import { Earnings, Jobs, TechProfile, TechnicianLayout } from './pages/technicia
 function PageViews() { const l = useLocation(); useEffect(() => { track('page_view') }, [l.pathname]); return null }
 
 export default function App() {
-  return <BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><PageViews /><Routes><Route element={<Layout />}>
+  return <BrowserRouter basename={import.meta.env.BASE_URL}><AuthProvider><ErrorBoundary><PageViews /><ToastHost /><BackToTop /><Ripple /><Routes><Route element={<Layout />}>
     <Route index element={<Home />} /><Route path="services" element={<Services />} /><Route path="services/:slug" element={<CategoryPage />} />
     <Route path="service/:slug" element={<ServiceDetail />} /><Route path="areas/:id" element={<AreaPage />} />
     <Route path="about" element={<About />} /><Route path="how-it-works" element={<HowItWorks />} /><Route path="contact" element={<Contact />} /><Route path="help" element={<Help />} />
@@ -35,6 +36,6 @@ export default function App() {
     <Route path="technician" element={<RequireRole><TechnicianLayout /></RequireRole>}><Route index element={<Jobs />} /><Route path="profile" element={<TechProfile />} /><Route path="earnings" element={<Earnings />} /><Route path="jobs/:id" element={<BookingDetail />} /></Route>
     <Route path="admin" element={<RequireRole role="ADMIN"><AdminLayout /></RequireRole>}><Route index element={<Dashboard />} /><Route path="bookings" element={<AdminBookings />} /><Route path="bookings/:id" element={<BookingDetail />} /><Route path="technicians" element={<AdminTechnicians />} /><Route path="catalogue" element={<AdminCatalogue />} />
       <Route path="payments" element={<AdminPayments />} /><Route path="settlements" element={<AdminSettlements />} /><Route path="support" element={<AdminSupport />} /><Route path="reviews" element={<AdminReviews />} /><Route path="customers" element={<Customers />} /><Route path="settings" element={<AdminSettings />} /><Route path="audit" element={<AdminAudit />} /></Route>
-    <Route path="*" element={<div className="container block"><h1>Page not found</h1></div>} />
-  </Route></Routes></AuthProvider></BrowserRouter>
+    <Route path="*" element={<NotFound />} />
+  </Route></Routes></ErrorBoundary></AuthProvider></BrowserRouter>
 }

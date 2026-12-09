@@ -43,3 +43,11 @@ Use a strong password for that account. Nothing else is created automatically, a
 
 ## Limits to expect
 Both free tiers sleep when idle (slow first request) and have monthly compute caps. Password reset by email is unavailable until an email provider is added. Without `S3_*` settings, uploads go to the API's disk, which Render's free tier wipes on every restart. Set the `S3_*` variables (Neon object storage or any S3-compatible bucket) before accepting real documents.
+
+## Enabling Google sign-in
+1. Google Cloud Console → APIs & Services → Credentials → Create credentials → **OAuth client ID** → Web application.
+2. Authorised JavaScript origins: `https://pranayviswaraj.github.io` (add `http://localhost:5199` for local testing).
+3. Copy the **Client ID** (public, not secret). Set it as `GOOGLE_CLIENT_ID` in Vercel (`vercel env add GOOGLE_CLIENT_ID production`) and redeploy the API. The "Continue with Google" button then goes live automatically.
+
+## Accessibility check
+`axe-core` colour-contrast audit: 0 violations across public pages, auth pages and signed-in account pages, in both light and dark themes.

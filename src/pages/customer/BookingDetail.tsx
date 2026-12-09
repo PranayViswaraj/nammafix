@@ -1,3 +1,4 @@
+import { toast } from '../../components/Extras2'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Loading, StatusBadge, useAction } from '../../components/ui'
@@ -68,12 +69,18 @@ function Reschedule({ b, onDone }: { b: Booking & { reschedule_count?: number };
     <p><button className="btn ghost sm" disabled={busy || !when}>Confirm new time</button></p></form>
 }
 
+function downloadIcs(b: Booking) {
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); const st = new Date(b.scheduled_start); const en = new Date(st.getTime() + 2 * 3600 * 1000)
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NammaFix//Booking//EN', 'BEGIN:VEVENT', `UID:${b.id}@nammafix`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(st)}`, `DTEND:${f(en)}`, `SUMMARY:NammaFix: ${b.services?.name ?? 'Home service'}`, `DESCRIPTION:Booking ${b.reference}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `nammafix-${b.reference}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
 export default function BookingDetail() {
   const { id = '' } = useParams()
   const { session, roles } = useAuth()
   const uid = session!.user.id
   const { data, error, loading, reload } = useAsync(async () => {
-    const { data: b, error } = await supabase.from('bookings').select('*, services(name)').eq('id', id).single()
+    const { data: b, error } = await supabase.from('bookings').select('*, services(name, slug)').eq('id', id).single()
     if (error) throw error
     const [h, e, p, r, tech, cust] = await Promise.all([
       supabase.from('booking_status_history').select('status,note,created_at').eq('booking_id', id).order('created_at'),
@@ -99,6 +106,11 @@ export default function BookingDetail() {
   return wrap(<>
     <p className="small"><Link to={isTech ? '/technician' : '/account'}>← Back</Link></p>
     <div className="row between"><h1>{b.services?.name}</h1><StatusBadge status={b.status} /></div>
+    <div className="row bktools">
+      <button className="btn sm ghost" onClick={() => { downloadIcs(b); toast('Calendar file downloaded') }}>Add to calendar</button>
+      <button className="btn sm ghost" onClick={() => { navigator.clipboard?.writeText(b.reference); toast(`Reference ${b.reference} copied`) }}>Copy reference</button>
+      {b.customer_id === uid && ['COMPLETED', 'CANCELLED'].includes(b.status) && (b as Booking & { services?: { slug?: string } }).services?.slug && <Link className="btn sm" to={`/book/${(b as Booking & { services?: { slug?: string } }).services!.slug}`}>Book again</Link>}
+    </div>
     <p className="muted">{b.reference} · {fmtDate(b.scheduled_start)}</p>
     <Tracker status={b.status} type={b.booking_type} />
     {act.msg}

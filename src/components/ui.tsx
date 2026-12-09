@@ -1,3 +1,4 @@
+import { toast } from './Extras2'
 import { useState, type ReactNode } from 'react'
 import { friendlyError } from '../lib/supabase'
 import type { BookingStatus } from '../lib/types'
@@ -21,10 +22,10 @@ export function useAction() {
   const [done, setDone] = useState<string | null>(null)
   async function run<T>(fn: () => Promise<T>, okMsg?: string): Promise<T | undefined> {
     setBusy(true); setError(null); setDone(null)
-    try { const r = await fn(); if (okMsg) setDone(okMsg); return r }
+    try { const r = await fn(); if (okMsg) { setDone(okMsg); toast(okMsg) } return r }
     catch (e) { setError(friendlyError(e)); return undefined }
     finally { setBusy(false) }
   }
-  const msg = <>{error && <Alert>{error}</Alert>}{done && <Alert kind="ok">{done}</Alert>}</>
+  const msg = <>{error && <Alert>{error}</Alert>}</>
   return { busy, error, done, run, msg }
 }
