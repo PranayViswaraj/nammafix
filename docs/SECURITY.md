@@ -15,7 +15,8 @@
 | Privacy | Phone numbers are shared with a technician only after they accept a job; arrival code (4 digits, 5 wrong attempts lock) gates every visit. |
 
 ## Known gaps (be honest before real customers)
-- No email delivery: password reset and email verification are not available.
+- Password reset by email is built and tested but stays off until `EMAIL_API_KEY` (Resend) is set; email verification is not implemented. Google sign-in is built and tested but stays off until `GOOGLE_CLIENT_ID` is set.
+- Never run the backend test suite against production: it deletes data. It refuses non-local databases by design.
 - Free hosting sleeps when idle and has no uptime guarantee; no automated off-site backups beyond Neon's point-in-time restore window.
 - No penetration test or third-party audit has been done.
 - Payments are recorded (cash/UPI verified by an admin); no payment gateway is integrated.
