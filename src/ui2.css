@@ -109,3 +109,25 @@ svg.catart{width:100%!important;height:auto!important}
 .tstep .tglyph{margin-left:auto;flex:none;align-self:center;opacity:.95}@media(max-width:600px){.tstep .tglyph{display:none}}
 @media(prefers-reduced-motion:reduce){.gfloat{animation:none}}
 svg.glyph{max-width:none;flex:none}
+
+/* v10: photography */
+.photo{position:relative;overflow:hidden;background:linear-gradient(135deg,#e9e6ff,#f6f5ff);width:100%}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .6s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.photo.ready img{opacity:1;transform:none}
+.photo svg.catart{position:absolute;inset:0;height:100%!important}
+.scard:hover .photo img,.uctile:hover .photo img{transform:scale(1.07)}
+.cl .photo{border-radius:0}
+.sphoto{position:relative}.gchip{position:absolute;left:12px;bottom:-18px;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:var(--shadow);border:1px solid var(--line)}
+.sphoto+.sbody{padding-top:26px}
+.cl{display:flex}.cl .photo{height:100%;min-height:210px}
+.worktabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.worktabs button{padding:10px 18px;border-radius:99px;border:1.5px solid var(--line2);background:#fff;color:var(--text);font-weight:600;cursor:pointer;transition:.2s}
+.worktabs button:hover{border-color:var(--accent)}.worktabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.workpanel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px;align-items:start;animation:fadeUp .5s both}@media(max-width:900px){.workpanel{grid-template-columns:1fr}}
+.workphoto{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}.workphoto .ucst{position:absolute;left:14px;top:14px;margin:0}
+.worktext h3{font-size:1.7rem;margin:0 0 10px}.worktext h4{margin:20px 0 8px;font-size:1rem;color:var(--head)}.worktext p{color:var(--muted);margin:0 0 6px}
+.modelbadge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);color:var(--head)!important;font-weight:600;font-size:.9rem;margin:14px 0 18px!important}.modelbadge svg{color:var(--accent);width:18px}
+.pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){.pillars{grid-template-columns:1fr}}
+.pillar{height:100%;padding:28px}.pillar .phead{display:flex;align-items:center;gap:16px;margin-bottom:12px}.pillar h3{margin:0;font-size:1.25rem}.pillar>p{color:var(--muted)}
+[data-theme=light] .worktabs button.on{color:#fff}
+.credits{margin-top:22px}.credits summary{cursor:pointer;font-size:.85rem;color:var(--muted)}

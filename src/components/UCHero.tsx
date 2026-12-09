@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useCatalogue } from '../lib/catalogue'
 import { PLANNED } from '../pages/public/planned'
 import { CatArt } from './Art'
+import { Photo } from './Photo'
 import { Icon } from './icons'
 
 const PROMISES: [string, string, keyof typeof Icon][] = [
@@ -31,7 +32,7 @@ export function UCHero() {
           <CatArt slug={p.slug} /><span className="uctn">{p.name}</span><span className={`ucst ${live.has(p.slug) ? 'on' : ''}`}>{live.has(p.slug) ? 'Book now' : 'Opening soon'}</span></Link></li>)}</ul>
       </div>
       <div className="uccol" aria-hidden="true">
-        <div className="collage">{PLANNED.slice(0, 4).map((p, i) => <div key={p.slug} className={`cl cl${i}`}><CatArt slug={p.slug} /></div>)}</div>
+        <div className="collage">{PLANNED.slice(0, 4).map((p, i) => <div key={p.slug} className={`cl cl${i}`}><Photo slug={p.slug} i={0} w={600} ratio="4 / 3.4" /></div>)}</div>
         <div className="floatbadge"><Icon.check /> Verified before every job</div>
       </div>
     </div>

@@ -8,6 +8,7 @@ import { useCatalogue } from '../pages/public/Home'
 import { PLANNED } from '../pages/public/planned'
 import { GlobalFX } from './motion'
 import { Icon, catIcon } from './icons'
+import { ALL_PICS } from '../lib/photos'
 import { Logo } from './Logo'
 
 function useSettings() {
@@ -117,6 +118,7 @@ export function Layout() {
             {!phone && !email && <span className="small">Use in-app support after logging in.</span>}</div>
           <div><h3>Policies</h3><Link to="/terms">Terms &amp; Conditions</Link><br /><Link to="/privacy">Privacy Policy</Link><br /><Link to="/cancellation-policy">Cancellation Policy</Link><br /><Link to="/refund-policy">Refund Policy</Link></div>
         </div>
+        <details className="credits"><summary>Photo credits</summary><p className="small">Photographs are illustrative stock images from Unsplash and do not show NammaFix technicians. Credits: {[...new Map(ALL_PICS.map(x => [x.by, x])).values()].map((x, i) => <span key={x.by}>{i ? ', ' : ''}<a href={x.page} target="_blank" rel="noreferrer">{x.by}</a></span>)}.</p></details>
         <p className="small" style={{ marginTop: 30, paddingTop: 20, borderTop: '1px solid var(--line)' }}>© {new Date().getFullYear()} NammaFix. All rights reserved.</p>
       </div></footer>
       <nav className="tabbar" aria-label="Quick navigation">

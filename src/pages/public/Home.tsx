@@ -2,13 +2,15 @@ import { Link } from 'react-router-dom'
 import { Panel } from '../../components/Hero'
 import { IsoCity } from '../../components/IsoCity'
 import { UCHero } from '../../components/UCHero'
-import { ItemArt } from '../../components/Glyphs'
+import { Glyph, glyphFor } from '../../components/Glyphs'
+import { Photo } from '../../components/Photo'
 import { Row, Spotlight, type Slide } from '../../components/Carousel'
 import { usePublicStats } from '../../lib/stats'
 import { Icon } from '../../components/icons'
 import { Reveal } from '../../components/motion'
 import { Audience, Accordion } from '../../components/landing/Extras'
 import { Finder } from '../../components/landing/Finder'
+import { Pillars, Work } from '../../components/landing/Work'
 import { Story } from '../../components/landing/Story'
 import { useCatalogue } from '../../lib/catalogue'
 import { usePageMeta } from '../../lib/hooks'
@@ -53,12 +55,14 @@ export default function Home() {
       <section className="block tight"><div className="container">
         <div className="rowhead"><div><h2>Services we are opening in Chennai</h2><p className="muted">A service goes live only when verified technicians are ready for it.</p></div><Link className="btn ghost" to="/services">See all</Link></div>
         <Row label="Services">{PLANNED.flatMap(p => p.items.map(it => ({ p, it }))).map(({ p, it }) => { const live = liveSlugs.has(p.slug); return <Link key={p.slug + it} to={`/services/${p.slug}`} className="scard">
-          <ItemArt name={it} /><div className="sbody"><b>{it}</b><span className="muted small">{p.name}</span><span className={`ucst ${live ? 'on' : ''}`}>{live ? 'Book now' : 'Opening soon'}</span></div></Link> })}</Row>
+          <div className="sphoto"><Photo slug={p.slug} i={p.items.indexOf(it)} w={500} ratio="16 / 10" /><span className="gchip"><Glyph name={glyphFor(it)[0]} size={34} /></span></div><div className="sbody"><b>{it}</b><span className="muted small">{p.name}</span><span className={`ucst ${live ? 'on' : ''}`}>{live ? 'Book now' : 'Opening soon'}</span></div></Link> })}</Row>
       </div></section>
 
+      <Work />
       <Finder />
       <Coverage />
       <Story />
+      <Pillars />
 
       <section className="block"><div className="container">
         <Reveal className="sectionhead"><div className="eyebrow">Platform</div><h2>One platform, <span className="gradtext2">three sides of the job.</span></h2>
