@@ -135,3 +135,4 @@ svg.glyph{max-width:none;flex:none}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}.gallery .photo{border-radius:18px}
 .stepsrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}.twocol{columns:2;gap:30px}@media(max-width:700px){.twocol{columns:1}}
 .catrich .block{padding-top:28px;padding-bottom:12px}
+.cardphotos{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin:-1px -1px 14px;border-radius:16px 16px 0 0;overflow:hidden}.cardphotos .photo{border-radius:0;height:100%}
