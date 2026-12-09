@@ -131,3 +131,7 @@ svg.glyph{max-width:none;flex:none}
 .pillar{height:100%;padding:28px}.pillar .phead{display:flex;align-items:center;gap:16px;margin-bottom:12px}.pillar h3{margin:0;font-size:1.25rem}.pillar>p{color:var(--muted)}
 [data-theme=light] .worktabs button.on{color:#fff}
 .credits{margin-top:22px}.credits summary{cursor:pointer;font-size:.85rem;color:var(--muted)}
+.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:18px}.itemcard{height:100%}.itemhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.itemhead h3{margin:0}.itemcard p{color:var(--muted);margin:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}.gallery .photo{border-radius:18px}
+.stepsrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}.twocol{columns:2;gap:30px}@media(max-width:700px){.twocol{columns:1}}
+.catrich .block{padding-top:28px;padding-bottom:12px}

@@ -1,3 +1,4 @@
+import { CategoryRich } from '../../components/landing/CategoryRich'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Loading } from '../../components/ui'
 import { supabase, isConfigured } from '../../lib/supabase'
@@ -51,9 +52,10 @@ export function CategoryPage() {
   const title = LANDING[slug] ?? (cat ? `${cat.name} in Chennai` : 'Service in Chennai')
   usePageMeta(title, cat ? `${title}: ${cat.description ?? ''} Book through NammaFix with verified technicians.` : 'This service is not available yet.')
   if (loading || error) return <div className="container block"><Loading error={error} /></div>
-  if (!cat) { const pl = PLANNED.find(p => p.slug === slug); return <div className="container block prose"><span className="badge yellow">Opening soon</span><h1 style={{ marginTop: 12 }}>{title}</h1>
+  if (!cat) { const pl = PLANNED.find(p => p.slug === slug); return <div><div className="container block prose"><span className="badge yellow">Opening soon</span><h1 style={{ marginTop: 12 }}>{title}</h1>
     {pl && <><p>{pl.tag}</p><div className="row">{pl.items.map(i => <span className="chip" key={i}>{i}</span>)}</div></>}
-    <div className="alert info">We only open a service once we have verified technicians ready for it. <Link to="/register">Create an account</Link> and we’ll let you know, or <Link to="/services">see what’s live</Link>.</div></div> }
+    <div className="alert info">We only open a service once we have verified technicians ready for it. <Link to="/register">Create an account</Link> and we’ll let you know, or <Link to="/services">see what’s live</Link>.</div></div>
+    {pl && <CategoryRich slug={pl.slug} name={pl.name} tag={pl.tag} items={pl.items} />}</div> }
   const list = data!.services.filter(s => s.category_id === cat.id)
   return (
     <div className="container block">
