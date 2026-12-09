@@ -35,6 +35,8 @@ async def optional_user(request: Request, cred: HTTPAuthorizationCredentials | N
     if cred is None:
         return None
     p = await _load(decode_access_token(cred.credentials))
+    from . import scheduler
+    await scheduler.maybe_run()
     request.state.user_id = str(p.id)
     return p
 

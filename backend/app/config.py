@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     storage_dir: str = ".storage"
     max_upload_mb: int = 5
     # S3-compatible object storage (Neon storage, Cloudflare R2, AWS S3...). When s3_bucket is empty, files go to storage_dir.
+    storage_backend: str = "disk"  # disk | db | s3 (s3 is used automatically when s3_bucket is set)
     s3_bucket: str = ""
     s3_endpoint_url: str = ""
     s3_region: str = "auto"

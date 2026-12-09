@@ -27,14 +27,18 @@ _CASTS = {"p_photos": "text[]", "p_attachments": "text[]", "p_items": "jsonb", "
 
 async def open_pool() -> None:
     global pool
+    if pool is not None:
+        return
     s = get_settings()
-    pool = AsyncConnectionPool(s.database_url, min_size=1, max_size=s.pool_max, kwargs={"row_factory": dict_row, "autocommit": False}, open=False)
+    pool = AsyncConnectionPool(s.database_url, min_size=1, max_size=s.pool_max, kwargs={"row_factory": dict_row, "autocommit": False, "prepare_threshold": None}, open=False)
     await pool.open(wait=True, timeout=15)
 
 
 async def close_pool() -> None:
+    global pool
     if pool:
         await pool.close()
+        pool = None
 
 
 def translate(e: Exception) -> ApiError:
@@ -66,7 +70,8 @@ def translate(e: Exception) -> ApiError:
 @asynccontextmanager
 async def acting(user_id: UUID | str | None) -> AsyncIterator[psycopg.AsyncConnection]:
     """Transaction as `authenticated` (user) or `anon` (None)."""
-    assert pool is not None, "pool not open"
+    await open_pool()  # lazy: serverless hosts may not run the lifespan hook
+    assert pool is not None
     async with pool.connection() as conn:
         try:
             if user_id is None:
@@ -91,6 +96,7 @@ async def acting(user_id: UUID | str | None) -> AsyncIterator[psycopg.AsyncConne
 @asynccontextmanager
 async def owner() -> AsyncIterator[psycopg.AsyncConnection]:
     """Privileged connection for API-owned tables (credentials, tokens, idempotency) and scheduled jobs. Never returned to clients."""
+    await open_pool()
     assert pool is not None
     async with pool.connection() as conn:
         try:

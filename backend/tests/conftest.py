@@ -21,7 +21,7 @@ def clean_database():
     """Tests start from a known state. Refuses to run against anything but a local database."""
     url = os.environ["DATABASE_URL"]
     assert "localhost" in url or "127.0.0.1" in url, "Refusing to reset a non-local database"
-    sql("truncate table auth.users, public.bookings, public.notifications, public.audit_logs, public.commission_rules, public.idempotency_keys, public.settlements, public.analytics_events restart identity cascade")
+    sql("truncate table auth.users, public.bookings, public.notifications, public.audit_logs, public.commission_rules, public.idempotency_keys, public.settlements, public.analytics_events, public.app_files restart identity cascade")
     sql("update public.services set active = false, price = null, inspection_fee = null, includes = '{}', excludes = '{}', prep_notes = '{}', warranty_note = null")
     sql("update public.service_categories set active = false")
     sql("update public.service_areas set enabled = false")

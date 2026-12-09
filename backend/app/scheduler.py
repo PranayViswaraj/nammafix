@@ -26,5 +26,23 @@ async def expire_offers_loop() -> None:
         await asyncio.sleep(max(30, get_settings().scheduler_interval_sec))
 
 
+_last_inline = 0.0
+
+
+async def maybe_run() -> None:
+    """On hosts with no background loop (serverless), expire stale offers opportunistically: at most once a minute, triggered by traffic."""
+    global _last_inline
+    import time
+    if get_settings().scheduler_enabled or time.monotonic() - _last_inline < 60:
+        return
+    _last_inline = time.monotonic()
+    try:
+        async with owner() as c:
+            n = (await (await c.execute("select public.expire_offers() as n")).fetchone())["n"]
+        last_run.update(expire_offers="ok-inline", expired=n)
+    except Exception:
+        log.exception("inline expire_offers failed")
+
+
 def start() -> asyncio.Task | None:
     return asyncio.create_task(expire_offers_loop()) if get_settings().scheduler_enabled else None

@@ -10,11 +10,11 @@ from pathlib import Path
 
 from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from ..config import get_settings
-from ..db import fetch_one
+from ..db import fetch_one, owner
 from ..deps import Principal, current_user
 from ..errors import ApiError
 
@@ -61,6 +61,11 @@ async def upload(bucket: str = Form(...), path: str = Form(...), file: UploadFil
         raise ApiError(415, "unsupported_type", "Only JPG, PNG or PDF files are accepted.")
     if get_settings().s3_bucket:
         await run_in_threadpool(lambda: _s3().put_object(Bucket=get_settings().s3_bucket, Key=f"{bucket}/{path}", Body=data, ContentType={"jpg": "image/jpeg", "png": "image/png", "pdf": "application/pdf"}[kind]))
+    elif get_settings().storage_backend == "db":
+        ctype = {"jpg": "image/jpeg", "png": "image/png", "pdf": "application/pdf"}[kind]
+        async with owner() as c:
+            await c.execute("insert into public.app_files (bucket, path, content_type, size_bytes, data) values (%s,%s,%s,%s,%s) on conflict (bucket, path) do update set data = excluded.data, content_type = excluded.content_type, size_bytes = excluded.size_bytes",
+                            (bucket, path, ctype, len(data), data))
     else:
         dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data)
     return {"path": path, "size": len(data)}
@@ -91,10 +96,18 @@ async def sign(b: SignIn, request: Request, u: Principal = Depends(current_user)
 
 
 @router.get("/raw", include_in_schema=False)
-async def raw(bucket: str, path: str, exp: int, sig: str) -> FileResponse:
+async def raw(bucket: str, path: str, exp: int, sig: str):
     if exp < time.time() or not hmac.compare_digest(sig, _sig(bucket, path, exp)):
         raise ApiError(403, "forbidden", "This link has expired.")
+    hdr = {"Cache-Control": "private, max-age=60", "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"}
+    if get_settings().storage_backend == "db":
+        _safe(bucket, path)
+        async with owner() as c:
+            row = await (await c.execute("select content_type, data from public.app_files where bucket = %s and path = %s", (bucket, path))).fetchone()
+        if not row:
+            raise ApiError(404, "not_found", "File not found.")
+        return Response(bytes(row["data"]), media_type=row["content_type"], headers=hdr)
     f = _safe(bucket, path)
     if not f.is_file():
         raise ApiError(404, "not_found", "File not found.")
-    return FileResponse(f, headers={"Cache-Control": "private, max-age=60", "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"})
+    return FileResponse(f, headers=hdr)
