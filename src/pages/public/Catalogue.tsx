@@ -5,6 +5,7 @@ import { fmtDate, useAsync, usePageMeta } from '../../lib/hooks'
 import { priceLabel, useCatalogue } from './Home'
 import { PLANNED } from './planned'
 import { Icon, catIcon } from '../../components/icons'
+import { CatArt } from '../../components/Art'
 import { PageHero } from '../../components/PageHero'
 
 const LANDING: Record<string, string> = {
@@ -27,7 +28,7 @@ export function Services() {
       <div className="container block" style={{ paddingTop: 20 }}>
         {data!.services.length === 0 && <>
           <div className="statusbar"><i />No services are live yet. Each one opens as soon as its verified technicians are in place.</div>
-          <div className="grid g3x" style={{ marginTop: 22 }}>{PLANNED.map(pl => { const I = Icon[catIcon(pl.slug)]; return <Link key={pl.slug} to={`/services/${pl.slug}`} className="card cat"><div className="row between"><div className="ico"><I /></div><span className="badge yellow">Opening soon</span></div><h3>{pl.name}</h3><p className="muted small" style={{ margin: 0 }}>{pl.tag}</p><ul>{pl.items.map(x => <li key={x}>{x}</li>)}</ul></Link> })}
+          <div className="grid g3x" style={{ marginTop: 22 }}>{PLANNED.map(pl => { return <Link key={pl.slug} to={`/services/${pl.slug}`} className="card cat"><CatArt slug={pl.slug} className="cardart" /><div className="row between"><span className="badge yellow">Opening soon</span></div><h3>{pl.name}</h3><p className="muted small" style={{ margin: 0 }}>{pl.tag}</p><ul>{pl.items.map(x => <li key={x}>{x}</li>)}</ul></Link> })}
             <Link to="/become-a-technician" className="card cat joincard"><div className="ico"><Icon.sparkle /></div><h3>Are you a skilled technician?</h3><p className="muted small">Get verified and receive jobs near you. Commission only on completed jobs.</p><span className="btn sm">Apply to join <Icon.arrow /></span></Link></div></>}
         {q && <p>Results for “{sp.get('q')}” ({services.length})</p>}
         {data!.categories.map(c => {

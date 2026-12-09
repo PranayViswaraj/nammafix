@@ -7,7 +7,7 @@ import type { Role } from '../lib/types'
 import { useCatalogue } from '../pages/public/Home'
 import { PLANNED } from '../pages/public/planned'
 import { GlobalFX } from './motion'
-import { Icon } from './icons'
+import { Icon, catIcon } from './icons'
 import { Logo } from './Logo'
 
 function useSettings() {
@@ -19,7 +19,7 @@ function useSettings() {
 }
 
 function ThemeToggle() {
-  const [t, setT] = useState(document.documentElement.dataset.theme ?? 'dark')
+  const [t, setT] = useState(document.documentElement.dataset.theme ?? 'light')
   const flip = () => { const n = t === 'dark' ? 'light' : 'dark'; setT(n); document.documentElement.dataset.theme = n; try { localStorage.setItem('nf-theme', n) } catch { /* private mode */ } }
   return <button className="iconbtn" onClick={flip} aria-label={`Switch to ${t === 'dark' ? 'light' : 'dark'} theme`} title="Toggle theme">{t === 'dark' ? <Icon.sun /> : <Icon.moon />}</button>
 }
@@ -105,6 +105,7 @@ export function Layout() {
           <button className="iconbtn menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}><Icon.menu /></button>
         </div>
       </div></div></header>
+      <nav className="catnav" aria-label="Service categories"><div className="container">{PLANNED.map(p => { const I = Icon[catIcon(p.slug)]; return <NavLink key={p.slug} to={`/services/${p.slug}`}><I />{p.name}</NavLink> })}</div></nav>
       {pal && <Palette onClose={() => setPal(false)} />}
       <main id="main"><div className="page" key={loc.pathname}><Outlet /></div></main>
       <footer className="site"><div className="container">

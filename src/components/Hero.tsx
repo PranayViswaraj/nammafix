@@ -21,7 +21,7 @@ function useCountUp(target: number | null, run: boolean) {
 
 const TABS = ['Coverage', 'Services', 'Technicians'] as const
 
-function Panel() {
+export function Panel() {
   const { data } = usePublicStats()
   const [tab, setTab] = useState<(typeof TABS)[number]>('Coverage')
   const s = data?.stats ?? null; const live = !!data?.live
