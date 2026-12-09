@@ -7,7 +7,6 @@ import { fmtDate, useAsync, usePageMeta } from '../../lib/hooks'
 import { priceLabel, useCatalogue } from './Home'
 import { PLANNED } from './planned'
 import { Icon, catIcon } from '../../components/icons'
-import { CatArt } from '../../components/Art'
 import { PageHero } from '../../components/PageHero'
 
 const LANDING: Record<string, string> = {
