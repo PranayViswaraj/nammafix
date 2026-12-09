@@ -24,12 +24,18 @@ MAGIC = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"%PDF": "pdf"}
 
 
 def _root() -> Path:
-    p = Path(get_settings().storage_dir).resolve(); p.mkdir(parents=True, exist_ok=True); return p
+    return Path(get_settings().storage_dir).resolve()
+
+
+def _check(bucket: str, path: str) -> None:
+    """Pure string validation (no disk access, so it works on read-only serverless hosts)."""
+    if bucket not in BUCKETS or ".." in path or path.startswith("/") or "\\" in path or len(path) > 200 or "\x00" in path:
+        raise ApiError(400, "bad_request", "Invalid file path")
 
 
 def _safe(bucket: str, path: str) -> Path:
-    if bucket not in BUCKETS or ".." in path or path.startswith("/") or "\\" in path or len(path) > 200:
-        raise ApiError(400, "bad_request", "Invalid file path")
+    """Disk backend only: resolved location, guaranteed to stay inside the storage root."""
+    _check(bucket, path)
     full = (_root() / bucket / path).resolve()
     if _root() not in full.parents:
         raise ApiError(400, "bad_request", "Invalid file path")
@@ -52,7 +58,9 @@ def _sig(bucket: str, path: str, exp: int) -> str:
 async def upload(bucket: str = Form(...), path: str = Form(...), file: UploadFile = File(...), u: Principal = Depends(current_user)) -> dict:
     if not path.startswith(f"{u.id}/"):
         raise ApiError(403, "forbidden", "You can only upload into your own folder.")
-    dest = _safe(bucket, path)
+    _check(bucket, path)
+    on_disk = get_settings().storage_backend != "db" and not get_settings().s3_bucket
+    dest = _safe(bucket, path) if on_disk else None
     data = await file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
     if len(data) > get_settings().max_upload_mb * 1024 * 1024:
         raise ApiError(413, "too_large", f"Files must be under {get_settings().max_upload_mb} MB.")
@@ -81,7 +89,7 @@ class SignIn(BaseModel):
 async def sign(b: SignIn, request: Request, u: Principal = Depends(current_user)) -> dict:
     out = []
     for p in b.paths[:20]:
-        _safe(b.bucket, p)
+        _check(b.bucket, p)
         ok = p.startswith(f"{u.id}/") or u.has("ADMIN")
         if not ok and b.bucket == "booking-photos" and u.has("TECHNICIAN"):  # RLS decides whether this technician can see that booking
             ok = bool(await fetch_one(u.id, "select 1 as x from public.bookings where %s = any(photo_paths) limit 1", (p,)))
@@ -101,7 +109,7 @@ async def raw(bucket: str, path: str, exp: int, sig: str):
         raise ApiError(403, "forbidden", "This link has expired.")
     hdr = {"Cache-Control": "private, max-age=60", "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"}
     if get_settings().storage_backend == "db":
-        _safe(bucket, path)
+        _check(bucket, path)
         async with owner() as c:
             row = await (await c.execute("select content_type, data from public.app_files where bucket = %s and path = %s", (bucket, path))).fetchone()
         if not row:
