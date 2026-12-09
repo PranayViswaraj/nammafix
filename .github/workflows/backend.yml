@@ -1,0 +1,26 @@
+name: Backend tests
+on:
+  push: { paths: ["backend/**", "supabase/**", ".github/workflows/backend.yml"] }
+  pull_request: { paths: ["backend/**", "supabase/**"] }
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: nammafix }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nammafix
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt }
+      - name: Apply schema (Supabase stand-ins + migrations)
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/00_bootstrap.sql
+          for f in $(ls supabase/migrations/*.sql | sort); do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
+      - run: pip install -r backend/requirements.txt
+      - run: python -m pytest backend/tests -q

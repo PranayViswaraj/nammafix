@@ -1,0 +1,19 @@
+# Local full stack: Postgres (schema applied automatically) + the API.   docker compose up --build
+# Postgres init scripts run alphabetically: stand-ins for Supabase's auth/storage first, then the migrations.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: nammafix }
+    ports: ["54322:5432"]
+    volumes:
+      - ../supabase/tests/00_bootstrap.sql:/docker-entrypoint-initdb.d/00_bootstrap.sql:ro
+      - ../supabase/migrations:/docker-entrypoint-initdb.d/migrations:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d nammafix"], interval: 3s, retries: 20 }
+  api:
+    build: .
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/nammafix
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-dev-only-secret-change-me}
+      CORS_ORIGINS: http://127.0.0.1:5199,http://localhost:5199
+    ports: ["8010:8000"]

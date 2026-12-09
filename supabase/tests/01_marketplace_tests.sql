@@ -339,6 +339,23 @@ begin
   perform t.as_(c1);
   perform t.err('customer cannot call admin reset', format('select admin_reset_arrival_code(%L)', bk3), 'Admins only');
 
+  -- ===== Reports =====
+  perform t.as_(adm);
+  perform t.ok('revenue report covers the range', (select count(*) from report_revenue(current_date - 3, current_date, 'day')) = 4);
+  perform t.ok('revenue report totals match verified payments', (select sum(verified_revenue) from report_revenue(current_date - 3, current_date, 'day')) = (select coalesce(sum(amount),0) from payments where status = 'VERIFIED' and verified_at::date between current_date - 3 and current_date));
+  perform t.ok('funnel counts all bookings', (report_funnel(current_date - 3, current_date)->>'total')::int = (select count(*) from bookings));
+  perform t.ok('technician report lists technicians', (select count(*) from report_technician_performance(current_date - 3, current_date)) >= 2);
+  perform t.ok('service demand has rows', (select count(*) from report_service_demand(current_date - 3, current_date)) >= 1);
+  perform t.err('revenue report rejects bad bucket', 'select * from report_revenue(current_date - 3, current_date, ''year'')', 'bucket must be');
+  perform t.as_(c1);
+  perform t.err('customer cannot run reports', 'select * from report_revenue(current_date - 3, current_date, ''day'')', 'Admins only');
+  perform t.err('customer has no technician earnings', 'select technician_earnings(current_date - 3, current_date)', 'Technician account required');
+  perform t.as_(t1);
+  perform t.ok('technician sees own earnings', (technician_earnings(current_date - 3, current_date)->>'jobs_completed')::int >= 1);
+  perform t.err('technician cannot run admin reports', 'select * from report_funnel(current_date - 3, current_date)', 'Admins only');
+  perform t.as_(c1);
+  perform t.err('browser roles cannot read credentials', 'select * from app_credentials', 'permission denied');
+
   -- ===== Launch readiness =====
   perform t.as_(adm);
   r := admin_readiness();
