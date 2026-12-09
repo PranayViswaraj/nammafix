@@ -1,0 +1,24 @@
+# Render Blueprint: free web service for the API. Create it from the Render dashboard (New > Blueprint) and paste DATABASE_URL when asked.
+services:
+  - type: web
+    name: nammafix-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: AUTH_MODE
+        value: local
+      - key: DATABASE_URL
+        sync: false            # the Neon connection string; entered in the dashboard, never committed
+      - key: JWT_SECRET
+        generateValue: true    # strong random secret created by Render
+      - key: CORS_ORIGINS
+        value: https://pranayviswaraj.github.io
+      - key: SCHEDULER_INTERVAL_SEC
+        value: "900"           # keeps a free, sleeping database from being woken every minute
+      - key: POOL_MAX
+        value: "5"

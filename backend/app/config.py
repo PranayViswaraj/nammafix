@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     rate_limit_per_min: int = 120
     auth_rate_limit_per_min: int = 10
     scheduler_enabled: bool = True
+    scheduler_interval_sec: int = 60  # raise (e.g. 900) on free databases that sleep when idle
     pool_max: int = 10
     storage_dir: str = ".storage"
     max_upload_mb: int = 5

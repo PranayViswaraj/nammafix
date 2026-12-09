@@ -23,7 +23,7 @@ async def expire_offers_loop() -> None:
         except Exception as e:  # keep the loop alive
             last_run["expire_offers"] = f"error: {e}"
             log.exception("expire_offers failed")
-        await asyncio.sleep(60)
+        await asyncio.sleep(max(30, get_settings().scheduler_interval_sec))
 
 
 def start() -> asyncio.Task | None:
